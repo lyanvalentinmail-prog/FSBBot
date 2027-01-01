@@ -415,6 +415,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/main.js"></script>
   <script>
@@ -422,6 +423,39 @@
     let currentBotId = null;
     let statusInterval = null;
     let qrTimerInterval = null;
+    let isServerless = false;
+
+    // Detect if WhatsApp functionality is available
+    async function checkWhatsAppAvailability() {
+      try {
+        const res = await fetch('/api/whatsapp/connect', {
+          method: 'POST',
+          headers: api.authHeaders(),
+          body: JSON.stringify({ test: true })
+        });
+        if (res.status === 503) {
+          isServerless = true;
+          showServerlessWarning();
+        }
+      } catch (err) {
+        console.log('WhatsApp not available:', err.message);
+      }
+    }
+
+    function showServerlessWarning() {
+      const warningHtml = `
+        <div style="background: rgba(255, 171, 0, 0.1); border: 1px solid var(--warning); border-radius: 8px; padding: 16px; margin-bottom: 24px; color: var(--warning); font-size: 0.9rem;">
+          <strong>⚠️ Modo Demo</strong><br>
+          Estás en un entorno serverless (Vercel). La vinculación real de WhatsApp requiere un servidor con conexiones persistentes.<br><br>
+          <strong>Opciones:</strong><br>
+          • <a href="https://render.com" target="_blank" style="color: var(--accent);">Deploy en Render</a> (recomendado)<br>
+          • <a href="https://railway.app" target="_blank" style="color: var(--accent);">Deploy en Railway</a><br>
+          • Ejecutar localmente: <code>npm start</code><br><br>
+          Esta demo muestra cómo funcionaría el proceso de vinculación.
+        </div>
+      `;
+      document.querySelector('.link-container').insertAdjacentHTML('afterbegin', warningHtml);
+    }
 
     document.addEventListener('DOMContentLoaded', async () => {
       // Check auth
@@ -429,6 +463,9 @@
         window.location.href = '/login.html?redirect=/link.html';
         return;
       }
+
+      // Check if WhatsApp is available
+      await checkWhatsAppAvailability();
 
       // Load user's bots
       await loadBots();
@@ -530,6 +567,14 @@
 
       showQRLoading();
 
+      // If in serverless mode, generate demo QR
+      if (isServerless) {
+        setTimeout(() => {
+          generateDemoQR();
+        }, 1500);
+        return;
+      }
+
       try {
         const result = await api.whatsappConnect(currentBotId, 'qr');
 
@@ -550,6 +595,57 @@
       }
     }
 
+    function generateDemoQR() {
+      // Generate a demo QR code with random data
+      const demoData = `FSBBot-DEMO-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      
+      QRCode.toDataURL(demoData, {
+        width: 280,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#ffffff'
+        }
+      }, (err, url) => {
+        if (err) {
+          showError('Error generando QR de demo');
+          return;
+        }
+        
+        document.getElementById('qr-loading').style.display = 'none';
+        document.getElementById('qr-display').style.display = 'block';
+        document.getElementById('qr-instructions').style.display = 'block';
+        document.getElementById('qr-image').src = url;
+        
+        // Add demo notice
+        const demoNotice = document.createElement('p');
+        demoNotice.style.cssText = 'color: var(--warning); font-size: 0.85rem; margin-top: 12px; font-style: italic;';
+        demoNotice.textContent = '⚠️ QR de demostración (no funcional)';
+        document.getElementById('qr-display').appendChild(demoNotice);
+        
+        // Start demo timer
+        startDemoTimer();
+      });
+    }
+
+    function startDemoTimer() {
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+      let seconds = 60;
+      document.getElementById('qr-timer').textContent = seconds;
+      
+      qrTimerInterval = setInterval(() => {
+        seconds--;
+        document.getElementById('qr-timer').textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(qrTimerInterval);
+          // Regenerate demo QR
+          if (currentMethod === 'qr') {
+            startQRConnection();
+          }
+        }
+      }, 1000);
+    }
+
     async function generatePairingCode() {
       if (!currentBotId) return;
 
@@ -559,9 +655,25 @@
         return;
       }
 
+      // Validate phone format
+      if (!/^\+?\d{8,15}$/.test(phone.replace(/[\s-]/g, ''))) {
+        showError('Número de teléfono inválido. Usa formato: +59899123456');
+        return;
+      }
+
       const btn = document.getElementById('generate-pairing-btn');
       btn.disabled = true;
       btn.innerHTML = '<div class="loading-spinner"></div> Generando...';
+
+      // If in serverless mode, generate demo pairing code
+      if (isServerless) {
+        setTimeout(() => {
+          generateDemoPairingCode();
+          btn.disabled = false;
+          btn.innerHTML = 'Generar código';
+        }, 1500);
+        return;
+      }
 
       try {
         const result = await api.whatsappConnect(currentBotId, 'pairing', phone);
@@ -584,6 +696,24 @@
         btn.disabled = false;
         btn.innerHTML = 'Generar código';
       }
+    }
+
+    function generateDemoPairingCode() {
+      // Generate a demo pairing code (8 characters in format XXXX-XXXX)
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 8; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const formattedCode = code.substring(0, 4) + '-' + code.substring(4);
+      
+      showPairingCode(formattedCode);
+      
+      // Add demo notice
+      const demoNotice = document.createElement('p');
+      demoNotice.style.cssText = 'color: var(--warning); font-size: 0.85rem; margin-top: 12px; font-style: italic;';
+      demoNotice.textContent = '⚠️ Código de demostración (no funcional)';
+      document.getElementById('pairing-code-section').appendChild(demoNotice);
     }
 
     function startStatusPolling() {
@@ -611,6 +741,11 @@
 
     async function checkConnectionStatus() {
       if (!currentBotId) return;
+
+      // In serverless mode, don't poll backend
+      if (isServerless) {
+        return;
+      }
 
       try {
         const status = await api.whatsappStatus(currentBotId);
@@ -686,6 +821,12 @@
       if (!currentBotId) return;
 
       if (!confirm('¿Estás seguro de que quieres desconectar este bot?')) {
+        return;
+      }
+
+      // In serverless mode, just reload the page
+      if (isServerless) {
+        location.reload();
         return;
       }
 

@@ -64,11 +64,17 @@ app.use('/api', apiRoutes);
 if (whatsappRoutes) {
   app.use('/api/whatsapp', whatsappRoutes);
 } else if (isServerless) {
-  // Provide a fallback message for serverless environments
-  app.use('/api/whatsapp', (req, res) => {
+  // Provide detailed fallback for serverless environments
+  app.all('/api/whatsapp/*', (req, res) => {
     res.status(503).json({
       error: 'WhatsApp functionality is not available in serverless environments',
-      message: 'Please deploy to a platform that supports persistent connections (Render, Railway, etc.)'
+      message: 'WhatsApp requires persistent WebSocket connections which are not supported in Vercel serverless functions.',
+      alternatives: [
+        'Deploy to Render: https://render.com (recommended)',
+        'Deploy to Railway: https://railway.app',
+        'Run locally: npm start'
+      ],
+      documentation: 'See README.md for deployment options'
     });
   });
 }
@@ -99,8 +105,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Error interno del servidor' });
 });
 
-// Only start listening in non-serverless environments
-if (!isServerless) {
+// Only start listening in non-serverless environments OR if running locally
+if (!isServerless || process.env.LOCAL_TEST === '1') {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`FSBBot server running on port ${PORT}`);
     console.log(`API available at http://localhost:${PORT}/api/`);
