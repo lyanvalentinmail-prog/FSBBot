@@ -1,5 +1,5 @@
 const express = require('express');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const { User, Bot, Session } = require('../db/models');
 const { generateToken, getTokenHash, requireAuth } = require('../auth/middleware');
 
