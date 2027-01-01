@@ -8,8 +8,23 @@ require('./db/memory');
 
 const authRoutes = require('./routes/auth');
 const apiRoutes = require('./routes/api');
-const whatsappRoutes = require('./routes/whatsapp');
 const { optionalAuth } = require('./auth/middleware');
+
+// Check if we're in a serverless environment (Vercel)
+const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME;
+
+// Only load WhatsApp routes in non-serverless environments
+let whatsappRoutes = null;
+if (!isServerless) {
+  try {
+    whatsappRoutes = require('./routes/whatsapp');
+    console.log('✓ WhatsApp routes loaded (full functionality)');
+  } catch (err) {
+    console.log('⚠ WhatsApp routes not available:', err.message);
+  }
+} else {
+  console.log('ℹ Serverless environment detected - WhatsApp routes disabled');
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -43,8 +58,20 @@ app.use((req, res, next) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
-app.use('/api/whatsapp', whatsappRoutes);
 app.use('/api', apiRoutes);
+
+// Mount WhatsApp routes only if available
+if (whatsappRoutes) {
+  app.use('/api/whatsapp', whatsappRoutes);
+} else if (isServerless) {
+  // Provide a fallback message for serverless environments
+  app.use('/api/whatsapp', (req, res) => {
+    res.status(503).json({
+      error: 'WhatsApp functionality is not available in serverless environments',
+      message: 'Please deploy to a platform that supports persistent connections (Render, Railway, etc.)'
+    });
+  });
+}
 
 // Serve static files with caching
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -72,7 +99,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Error interno del servidor' });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`FSBBot server running on port ${PORT}`);
-  console.log(`API available at http://localhost:${PORT}/api/`);
-});
+// Only start listening in non-serverless environments
+if (!isServerless) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`FSBBot server running on port ${PORT}`);
+    console.log(`API available at http://localhost:${PORT}/api/`);
+  });
+}
+
+// Export app for Vercel serverless
+module.exports = app;
