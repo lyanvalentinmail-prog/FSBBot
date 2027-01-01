@@ -35,7 +35,8 @@
         <a href="#planes">Planes</a>
         <a href="/menu.html">Comandos</a>
         <a href="/stickers.html">Stickers</a>
-        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+        <a href="/dashboard.html" id="nav-dashboard-link" style="display:none;">Mi Panel</a>
+        <a href="/registro.html" id="nav-auth-link" class="nav-cta">Crear mi bot</a>
       </div>
       <button class="nav-mobile" aria-label="Menú">☰</button>
     </div>
@@ -53,16 +54,20 @@
       </div>
       <div class="stats-bar">
         <div class="stat-item">
-          <div class="stat-number subbot-counter" data-target="220">0</div>
+          <div class="stat-number subbot-counter" data-target="0">0</div>
           <div class="stat-label">Subbots activos</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">370+</div>
+          <div class="stat-number command-counter">0+</div>
           <div class="stat-label">Comandos</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">15K+</div>
+          <div class="stat-number user-counter">0</div>
           <div class="stat-label">Usuarios</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number today-commands">0</div>
+          <div class="stat-label">Comandos hoy</div>
         </div>
       </div>
     </div>
@@ -85,7 +90,10 @@
         <p class="section-subtitle">Grupos de la comunidad con un subbot dentro, funcionando ahora mismo. Solo el etiquetado «Oficial» es nuestro: no compartas datos personales.</p>
       </div>
       <div class="groups-grid" id="groups-list">
-        <!-- Groups populated by JS -->
+        <!-- Groups loaded from API -->
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+          <p>Cargando grupos...</p>
+        </div>
       </div>
       <div style="text-align:center; margin-top: 40px;">
         <a href="/grupo.html" class="btn btn-secondary">Ver todos los grupos</a>
@@ -282,7 +290,7 @@
     <p>Crea tu cuenta en un minuto y empieza a jugar.</p>
     <div class="hero-buttons">
       <a href="/registro.html" class="btn btn-primary">Crear mi cuenta</a>
-      <a href="/menu.html" class="btn btn-secondary">Ver todos los comandos</a>
+      <a href="/login.html" class="btn btn-secondary">Ya tengo cuenta</a>
     </div>
   </section>
 
@@ -296,12 +304,14 @@
         <a href="/premium.html">Premium</a>
         <a href="/grupo.html">Grupos con bot</a>
         <a href="/registro.html">Crear cuenta</a>
+        <a href="/login.html">Iniciar sesión</a>
       </div>
       <p class="footer-copy">© 2024 FSBBot · Creado con ❤️ · No afiliado con WhatsApp Inc.</p>
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/api.js"></script>
   <script src="/js/data.js"></script>
+  <script src="/js/main.js"></script>
 </body>
 </html>

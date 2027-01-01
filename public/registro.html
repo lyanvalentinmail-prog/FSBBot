@@ -41,31 +41,53 @@
   </div>
 
   <div class="container" style="max-width: 500px; padding-bottom: 80px;">
-    <form class="guide-steps" onsubmit="event.preventDefault(); alert('¡Registro completado! (Demo)');" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px;">
+    <form id="register-form" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px;">
+      <div id="form-error" style="display:none; background: rgba(255,82,82,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; color: var(--danger); font-size: 0.9rem;"></div>
+      <div id="form-success" style="display:none; background: rgba(0,230,118,0.1); border: 1px solid var(--success); border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; color: var(--success); font-size: 0.9rem;"></div>
+
       <div style="margin-bottom: 24px;">
         <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Nombre de usuario</label>
-        <input type="text" required placeholder="tu_usuario" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <input type="text" id="reg-username" required placeholder="tu_usuario" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; display: block;">Solo letras, números y guiones bajos</small>
       </div>
+
       <div style="margin-bottom: 24px;">
         <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Email</label>
-        <input type="email" required placeholder="tu@email.com" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <input type="email" id="reg-email" required placeholder="tu@email.com"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
       </div>
+
       <div style="margin-bottom: 24px;">
         <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Contraseña</label>
-        <input type="password" required placeholder="••••••••" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" minlength="6"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
       </div>
+
       <div style="margin-bottom: 24px;">
-        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Número de WhatsApp</label>
-        <input type="tel" required placeholder="+34 612 345 678" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Número de WhatsApp (opcional)</label>
+        <input type="tel" id="reg-phone" placeholder="+34 612 345 678"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+        <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; display: block;">El número que vincularás como bot</small>
       </div>
+
       <div style="margin-bottom: 32px;">
         <label style="display: flex; align-items: flex-start; gap: 8px; color: var(--text-muted); font-size: 0.85rem; cursor: pointer;">
-          <input type="checkbox" required style="margin-top: 3px; accent-color: var(--accent);">
+          <input type="checkbox" id="reg-terms" required style="margin-top: 3px; accent-color: var(--accent);">
           Acepto los <a href="#" style="color: var(--accent);">términos y condiciones</a> y la <a href="#" style="color: var(--accent);">política de privacidad</a>
         </label>
       </div>
-      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 16px;">Crear mi bot gratis 🚀</button>
-      <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.85rem;">¿Ya tienes cuenta? <a href="#" style="color: var(--accent);">Inicia sesión</a></p>
+
+      <button type="submit" id="reg-submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 16px;">
+        Crear mi bot gratis 🚀
+      </button>
+      <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.85rem;">
+        ¿Ya tienes cuenta? <a href="/login.html" style="color: var(--accent);">Inicia sesión</a>
+      </p>
     </form>
   </div>
 
@@ -77,11 +99,58 @@
         <a href="/stickers.html">Stickers</a>
         <a href="/grupos.html">Bot para grupos</a>
         <a href="/premium.html">Premium</a>
+        <a href="/login.html">Iniciar sesión</a>
       </div>
       <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
     </div>
   </footer>
 
+  <script src="/js/api.js"></script>
   <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Redirect if already logged in
+      if (api.isAuthenticated()) {
+        window.location.href = '/dashboard.html';
+        return;
+      }
+
+      const form = document.getElementById('register-form');
+      const errorDiv = document.getElementById('form-error');
+      const successDiv = document.getElementById('form-success');
+      const submitBtn = document.getElementById('reg-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+
+        const data = {
+          username: document.getElementById('reg-username').value.trim(),
+          email: document.getElementById('reg-email').value.trim(),
+          password: document.getElementById('reg-password').value,
+          phone: document.getElementById('reg-phone').value.trim() || null
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creando cuenta...';
+
+        try {
+          const result = await api.register(data);
+          api.setToken(result.token);
+          successDiv.textContent = '¡Cuenta creada exitosamente! Redirigiendo...';
+          successDiv.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = '/dashboard.html';
+          }, 1500);
+        } catch (err) {
+          errorDiv.textContent = err.message;
+          errorDiv.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Crear mi bot gratis 🚀';
+        }
+      });
+    });
+  </script>
 </body>
 </html>

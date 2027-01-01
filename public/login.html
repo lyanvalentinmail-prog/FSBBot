@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · FSBBot</title>
+  <meta name="description" content="Accede a tu panel de control de FSBBot para gestionar tu bot de WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#como-funciona">Cómo funciona</a>
+        <a href="/#grupos">Grupos</a>
+        <a href="/#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="guide-hero">
+    <span class="badge">🔐 Iniciar sesión</span>
+    <h1>Bienvenido <em>de vuelta.</em></h1>
+    <p>Accede a tu panel para gestionar tu bot.</p>
+  </div>
+
+  <div class="container" style="max-width: 500px; padding-bottom: 80px;">
+    <form id="login-form" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px;">
+      <div id="form-error" style="display:none; background: rgba(255,82,82,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; color: var(--danger); font-size: 0.9rem;"></div>
+
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Email o nombre de usuario</label>
+        <input type="text" id="login-id" required placeholder="tu@email.com o tu_usuario"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Contraseña</label>
+        <input type="password" id="login-password" required placeholder="Tu contraseña"
+          style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+
+      <button type="submit" id="login-submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 16px;">
+        Iniciar sesión →
+      </button>
+
+      <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.85rem;">
+        ¿No tienes cuenta? <a href="/registro.html" style="color: var(--accent);">Regístrate gratis</a>
+      </p>
+    </form>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/grupos.html">Bot para grupos</a>
+        <a href="/premium.html">Premium</a>
+        <a href="/registro.html">Crear cuenta</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Redirect if already logged in
+      if (api.isAuthenticated()) {
+        window.location.href = '/dashboard.html';
+        return;
+      }
+
+      const form = document.getElementById('login-form');
+      const errorDiv = document.getElementById('form-error');
+      const submitBtn = document.getElementById('login-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorDiv.style.display = 'none';
+
+        const login = document.getElementById('login-id').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Iniciando sesión...';
+
+        try {
+          const result = await api.login(login, password);
+          api.setToken(result.token);
+          window.location.href = '/dashboard.html';
+        } catch (err) {
+          errorDiv.textContent = err.message;
+          errorDiv.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Iniciar sesión →';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
