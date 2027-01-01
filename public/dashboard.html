@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Panel · FSBBot</title>
+  <meta name="description" content="Gestiona tu bot de WhatsApp, grupos y configuración desde tu panel.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <style>
+    .dashboard { padding-top: 100px; min-height: 100vh; }
+    .dash-header { padding: 40px 0; text-align: center; }
+    .dash-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .dash-header p { color: var(--text-secondary); }
+    .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .dash-stat {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; text-align: center;
+    }
+    .dash-stat-value { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .dash-stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .dash-section { margin-bottom: 48px; }
+    .dash-section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .dash-section-title { font-size: 1.3rem; font-weight: 700; }
+    .bot-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 24px; margin-bottom: 16px; transition: all 0.3s;
+    }
+    .bot-card:hover { border-color: rgba(0,245,212,0.3); }
+    .bot-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .bot-card-name { font-size: 1.2rem; font-weight: 700; }
+    .bot-card-phone { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.9rem; }
+    .bot-card-status {
+      padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700;
+    }
+    .status-active { background: rgba(0,230,118,0.15); color: var(--success); }
+    .status-off { background: rgba(255,82,82,0.15); color: var(--danger); }
+    .status-paused { background: rgba(255,171,0,0.15); color: var(--warning); }
+    .bot-card-stats { display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+    .bot-card-stat { font-size: 0.85rem; color: var(--text-secondary); }
+    .bot-card-stat strong { color: var(--text-primary); }
+    .bot-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); background: transparent; color: var(--text-primary);
+      cursor: pointer; transition: all 0.3s;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.danger:hover { border-color: var(--danger); color: var(--danger); }
+    .btn-sm.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+    .btn-sm.primary:hover { opacity: 0.9; color: #000; }
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-lg);
+    }
+    .empty-state p { color: var(--text-muted); margin-bottom: 16px; }
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7); z-index: 10000;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 32px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-field label { display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .modal-field input, .modal-field select, .modal-field textarea {
+      width: 100%; padding: 10px 14px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: 8px; color: white;
+      font-size: 0.95rem; outline: none; font-family: inherit;
+    }
+    .modal-field textarea { min-height: 80px; resize: vertical; }
+    .modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus {
+      border-color: var(--accent);
+    }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+    .user-menu { display: flex; align-items: center; gap: 16px; }
+    .user-menu-name { font-size: 0.9rem; color: var(--text-secondary); }
+    @media (max-width: 768px) {
+      .dash-grid { grid-template-columns: repeat(2, 1fr); }
+      .bot-card-stats { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/dashboard.html" style="color: var(--accent);">Mi Panel</a>
+        <a href="#" id="logout-btn" class="nav-cta">Salir</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="dashboard">
+    <div class="container">
+      <div class="dash-header">
+        <h1>Mi Panel, <span id="user-greeting"></span></h1>
+        <p>Gestiona tus bots, grupos y configuración</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="dash-grid" id="user-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-bots">0</div>
+          <div class="dash-stat-label">Mis bots</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-commands">0</div>
+          <div class="dash-stat-label">Comandos usados</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-platform-bots">0</div>
+          <div class="dash-stat-label">Bots en la plataforma</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-platform-users">0</div>
+          <div class="dash-stat-label">Usuarios totales</div>
+        </div>
+      </div>
+
+      <!-- My Bots -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">🤖 Mis Bots</h2>
+          <button class="btn btn-primary" style="padding: 10px 24px; font-size: 0.9rem;" onclick="openCreateBotModal()">+ Crear bot</button>
+        </div>
+        <div id="bots-list">
+          <div class="empty-state" id="bots-empty">
+            <p>Aún no tienes ningún bot</p>
+            <button class="btn btn-primary" onclick="openCreateBotModal()">Crear mi primer bot</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Groups -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">👥 Mis Grupos</h2>
+          <button class="btn btn-primary" style="padding: 10px 24px; font-size: 0.9rem;" onclick="openCreateGroupModal()">+ Añadir grupo</button>
+        </div>
+        <div id="groups-list">
+          <div class="empty-state" id="groups-empty">
+            <p>Aún no has añadido ningún grupo</p>
+            <button class="btn btn-primary" onclick="openCreateGroupModal()">Añadir mi primer grupo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Bot Modal -->
+  <div class="modal-overlay" id="create-bot-modal">
+    <div class="modal">
+      <h2>🤖 Crear nuevo bot</h2>
+      <div id="create-bot-error" style="display:none; background: rgba(255,82,82,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 12px; margin-bottom: 16px; color: var(--danger); font-size: 0.85rem;"></div>
+
+      <div class="modal-field">
+        <label>Número de WhatsApp</label>
+        <input type="tel" id="new-bot-phone" placeholder="+34 612 345 678" required>
+        <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">El número que se vinculará como bot</small>
+      </div>
+      <div class="modal-field">
+        <label>Nombre del bot</label>
+        <input type="text" id="new-bot-name" placeholder="Mi Bot" value="FSBBot">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('create-bot-modal')">Cancelar</button>
+        <button class="btn-sm primary" onclick="createBot()">Crear bot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Bot Modal -->
+  <div class="modal-overlay" id="edit-bot-modal">
+    <div class="modal">
+      <h2>⚙️ Configurar bot</h2>
+      <div id="edit-bot-error" style="display:none; background: rgba(255,82,82,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 12px; margin-bottom: 16px; color: var(--danger); font-size: 0.85rem;"></div>
+
+      <input type="hidden" id="edit-bot-id">
+      <div class="modal-field">
+        <label>Nombre del bot</label>
+        <input type="text" id="edit-bot-name" maxlength="50">
+      </div>
+      <div class="modal-field">
+        <label>Prefijo de comandos</label>
+        <input type="text" id="edit-bot-prefix" maxlength="5" placeholder=".">
+      </div>
+      <div class="modal-field">
+        <label>Nombre de la moneda</label>
+        <input type="text" id="edit-bot-currency" placeholder="coins">
+      </div>
+      <div class="modal-field">
+        <label>Mensaje de bienvenida</label>
+        <textarea id="edit-bot-greeting" maxlength="500"></textarea>
+      </div>
+      <div class="modal-field">
+        <label>
+          <input type="checkbox" id="edit-bot-public" style="accent-color: var(--accent);">
+          Hacer bot público (plaza fija permanente)
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('edit-bot-modal')">Cancelar</button>
+        <button class="btn-sm primary" onclick="saveBot()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-overlay" id="create-group-modal">
+    <div class="modal">
+      <h2>👥 Añadir grupo</h2>
+      <div id="create-group-error" style="display:none; background: rgba(255,82,82,0.1); border: 1px solid var(--danger); border-radius: 8px; padding: 12px; margin-bottom: 16px; color: var(--danger); font-size: 0.85rem;"></div>
+
+      <div class="modal-field">
+        <label>Nombre del grupo</label>
+        <input type="text" id="new-group-name" placeholder="Mi Grupo" required>
+      </div>
+      <div class="modal-field">
+        <label>Enlace de invitación (opcional)</label>
+        <input type="url" id="new-group-link" placeholder="https://chat.whatsapp.com/...">
+      </div>
+      <div class="modal-field">
+        <label>Número de miembros</label>
+        <input type="number" id="new-group-members" placeholder="0" min="0" value="0">
+      </div>
+      <div class="modal-field">
+        <label>Bot asignado (opcional)</label>
+        <select id="new-group-bot">
+          <option value="">Sin bot</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('create-group-modal')">Cancelar</button>
+        <button class="btn-sm primary" onclick="createGroup()">Añadir grupo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal" style="max-width: 400px;">
+      <h2 id="confirm-title">¿Confirmar?</h2>
+      <p id="confirm-message" style="color: var(--text-secondary); margin-bottom: 24px;"></p>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('confirm-modal')">Cancelar</button>
+        <button class="btn-sm" id="confirm-btn" style="background: var(--danger); color: white; border-color: var(--danger);">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="margin-top: 60px;">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/grupos.html">Bot para grupos</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    let myBots = [];
+    let myGroups = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Redirect if not logged in
+      if (!api.isAuthenticated()) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Load user data
+      try {
+        const me = await api.getMe();
+        document.getElementById('user-greeting').textContent = me.user.username;
+        myBots = me.bots;
+        renderBots();
+        loadPlatformStats();
+      } catch (err) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Load my groups
+      loadMyGroups();
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        try { await api.logout(); } catch (e) {}
+        localStorage.removeItem('fsbbot_token');
+        window.location.href = '/';
+      });
+    });
+
+    async function loadPlatformStats() {
+      try {
+        const stats = await api.getStats();
+        document.getElementById('stat-platform-bots').textContent = stats.bots;
+        document.getElementById('stat-platform-users').textContent = stats.users;
+        document.getElementById('stat-bots').textContent = myBots.length;
+        document.getElementById('stat-commands').textContent = myBots.reduce((s, b) => s + (b.commands_used || 0), 0);
+      } catch (err) {}
+    }
+
+    function renderBots() {
+      const list = document.getElementById('bots-list');
+      const empty = document.getElementById('bots-empty');
+
+      if (myBots.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.style.display = '';
+        return;
+      }
+
+      list.innerHTML = myBots.map(bot => {
+        const statusClass = bot.status === 'active' ? 'status-active' : bot.status === 'paused' ? 'status-paused' : 'status-off';
+        const statusText = bot.status === 'active' ? 'Activo' : bot.status === 'paused' ? 'Pausado' : 'Inactivo';
+
+        return `
+          <div class="bot-card">
+            <div class="bot-card-header">
+              <div>
+                <div class="bot-card-name">${bot.is_premium ? '⚡ ' : ''}${escapeHtml(bot.name)}</div>
+                <div class="bot-card-phone">${escapeHtml(bot.phone)}</div>
+              </div>
+              <span class="bot-card-status ${statusClass}">${statusText}</span>
+            </div>
+            <div class="bot-card-stats">
+              <div class="bot-card-stat">Prefijo: <strong>${escapeHtml(bot.prefix)}</strong></div>
+              <div class="bot-card-stat">Moneda: <strong>${escapeHtml(bot.currency)}</strong></div>
+              <div class="bot-card-stat">Comandos: <strong>${bot.commands_used || 0}</strong></div>
+              <div class="bot-card-stat">${bot.is_public ? '🌐 Público' : '🔒 Privado'}</div>
+              <div class="bot-card-stat">Creado: <strong>${new Date(bot.created_at).toLocaleDateString()}</strong></div>
+            </div>
+            <div class="bot-card-actions">
+              <button class="btn-sm primary" onclick="editBot(${bot.id})">Configurar</button>
+              <button class="btn-sm" onclick="toggleBotStatus(${bot.id}, '${bot.status}')">
+                ${bot.status === 'active' ? '⏸ Pausar' : '▶ Activar'}
+              </button>
+              <button class="btn-sm" onclick="toggleBotPublic(${bot.id}, ${bot.is_public})">
+                ${bot.is_public ? '🔒 Hacer privado' : '🌐 Hacer público'}
+              </button>
+              <button class="btn-sm danger" onclick="confirmDeleteBot(${bot.id}, '${escapeHtml(bot.name)}')">🗑 Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadMyGroups() {
+      try {
+        const data = await api.getGroups();
+        // Filter groups that belong to user's bots
+        const myBotIds = myBots.map(b => b.id);
+        myGroups = data.groups.filter(g => myBotIds.includes(g.bot_id) || !g.bot_id);
+
+        const list = document.getElementById('groups-list');
+        const empty = document.getElementById('groups-empty');
+
+        if (myGroups.length === 0) {
+          list.innerHTML = '';
+          list.appendChild(empty);
+          empty.style.display = '';
+          return;
+        }
+
+        list.innerHTML = myGroups.map(g => `
+          <div class="bot-card">
+            <div class="bot-card-header">
+              <div>
+                <div class="bot-card-name">${g.is_premium ? '✦ ' : ''}${escapeHtml(g.name)}</div>
+                <div class="bot-card-phone">Bot: ${escapeHtml(g.bot_name || 'Sin bot')} · ${g.member_count} miembros</div>
+              </div>
+            </div>
+            <div class="bot-card-actions">
+              <button class="btn-sm danger" onclick="confirmDeleteGroup(${g.id}, '${escapeHtml(g.name)}')">🗑 Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading groups:', err);
+      }
+    }
+
+    function openCreateBotModal() {
+      document.getElementById('create-bot-modal').classList.add('open');
+      document.getElementById('create-bot-error').style.display = 'none';
+    }
+
+    function openCreateGroupModal() {
+      // Populate bot selector
+      const select = document.getElementById('new-group-bot');
+      select.innerHTML = '<option value="">Sin bot</option>' +
+        myBots.map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.phone)})</option>`).join('');
+      document.getElementById('create-group-modal').classList.add('open');
+      document.getElementById('create-group-error').style.display = 'none';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    async function createBot() {
+      const phone = document.getElementById('new-bot-phone').value.trim();
+      const name = document.getElementById('new-bot-name').value.trim();
+      const errorDiv = document.getElementById('create-bot-error');
+
+      if (!phone) {
+        errorDiv.textContent = 'El número de teléfono es requerido';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        const result = await api.createBot({ phone, name: name || 'FSBBot' });
+        myBots.push(result.bot);
+        renderBots();
+        loadPlatformStats();
+        closeModal('create-bot-modal');
+        showToast('Bot creado exitosamente', 'success');
+        // Reset form
+        document.getElementById('new-bot-phone').value = '';
+        document.getElementById('new-bot-name').value = 'FSBBot';
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    async function createGroup() {
+      const name = document.getElementById('new-group-name').value.trim();
+      const invite_link = document.getElementById('new-group-link').value.trim();
+      const member_count = parseInt(document.getElementById('new-group-members').value) || 0;
+      const bot_id = document.getElementById('new-group-bot').value || null;
+      const errorDiv = document.getElementById('create-group-error');
+
+      if (!name) {
+        errorDiv.textContent = 'El nombre del grupo es requerido';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        const result = await api.createGroup({ name, invite_link: invite_link || null, member_count, bot_id: bot_id ? parseInt(bot_id) : null });
+        showToast('Grupo añadido', 'success');
+        closeModal('create-group-modal');
+        loadMyGroups();
+        // Reset form
+        document.getElementById('new-group-name').value = '';
+        document.getElementById('new-group-link').value = '';
+        document.getElementById('new-group-members').value = '0';
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    function editBot(id) {
+      const bot = myBots.find(b => b.id === id);
+      if (!bot) return;
+
+      document.getElementById('edit-bot-id').value = id;
+      document.getElementById('edit-bot-name').value = bot.name;
+      document.getElementById('edit-bot-prefix').value = bot.prefix;
+      document.getElementById('edit-bot-currency').value = bot.currency;
+      document.getElementById('edit-bot-greeting').value = bot.greeting;
+      document.getElementById('edit-bot-public').checked = !!bot.is_public;
+      document.getElementById('edit-bot-error').style.display = 'none';
+      document.getElementById('edit-bot-modal').classList.add('open');
+    }
+
+    async function saveBot() {
+      const id = parseInt(document.getElementById('edit-bot-id').value);
+      const data = {
+        name: document.getElementById('edit-bot-name').value.trim(),
+        prefix: document.getElementById('edit-bot-prefix').value.trim(),
+        currency: document.getElementById('edit-bot-currency').value.trim(),
+        greeting: document.getElementById('edit-bot-greeting').value.trim(),
+        is_public: document.getElementById('edit-bot-public').checked ? 1 : 0
+      };
+      const errorDiv = document.getElementById('edit-bot-error');
+
+      try {
+        const result = await api.updateBot(id, data);
+        const idx = myBots.findIndex(b => b.id === id);
+        if (idx >= 0) myBots[idx] = result.bot;
+        renderBots();
+        closeModal('edit-bot-modal');
+        showToast('Bot actualizado', 'success');
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    async function toggleBotStatus(id, currentStatus) {
+      const newStatus = currentStatus === 'active' ? 'paused' : 'active';
+      try {
+        const result = await api.updateBot(id, { status: newStatus });
+        const idx = myBots.findIndex(b => b.id === id);
+        if (idx >= 0) myBots[idx] = result.bot;
+        renderBots();
+        showToast(newStatus === 'active' ? 'Bot activado' : 'Bot pausado', 'info');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function toggleBotPublic(id, isPublic) {
+      try {
+        const result = await api.updateBot(id, { is_public: isPublic ? 0 : 1 });
+        const idx = myBots.findIndex(b => b.id === id);
+        if (idx >= 0) myBots[idx] = result.bot;
+        renderBots();
+        loadPlatformStats();
+        showToast(isPublic ? 'Bot ahora es privado' : 'Bot ahora es público', 'info');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function confirmDeleteBot(id, name) {
+      document.getElementById('confirm-title').textContent = '¿Eliminar bot?';
+      document.getElementById('confirm-message').textContent = `Se eliminará el bot "${name}" y todos sus datos. Esta acción no se puede deshacer.`;
+      document.getElementById('confirm-btn').onclick = () => deleteBot(id);
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    async function deleteBot(id) {
+      try {
+        await api.deleteBot(id);
+        myBots = myBots.filter(b => b.id !== id);
+        renderBots();
+        loadPlatformStats();
+        closeModal('confirm-modal');
+        showToast('Bot eliminado', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function confirmDeleteGroup(id, name) {
+      document.getElementById('confirm-title').textContent = '¿Eliminar grupo?';
+      document.getElementById('confirm-message').textContent = `Se eliminará el grupo "${name}". Esta acción no se puede deshacer.`;
+      document.getElementById('confirm-btn').onclick = () => deleteGroup(id);
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    async function deleteGroup(id) {
+      try {
+        await api.deleteGroup(id);
+        closeModal('confirm-modal');
+        loadMyGroups();
+        showToast('Grupo eliminado', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Close modals on overlay click
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-overlay')) {
+        e.target.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>

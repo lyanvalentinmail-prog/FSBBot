@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Comandos del bot · FSBBot - Lista completa con ejemplos</title>
-  <meta name="description" content="Lista completa de comandos del bot de WhatsApp: juegos, economía, stickers, descargas, moderación y más.">
+  <title>Comandos del bot · FSBBot - Lista completa</title>
+  <meta name="description" content="Lista completa de comandos del bot de WhatsApp: juegos, economía, stickers, descargas, moderación y más. Datos reales actualizados en vivo.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,14 +12,12 @@
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <!-- Loader -->
   <div class="loader">
     <div class="loader-dot"></div>
     <div class="loader-dot"></div>
     <div class="loader-dot"></div>
   </div>
 
-  <!-- Navigation -->
   <nav class="navbar">
     <div class="nav-inner">
       <a href="/" class="nav-logo">FSBBot</a>
@@ -30,238 +28,35 @@
         <a href="/#planes">Planes</a>
         <a href="/menu.html" style="color: var(--accent);">Comandos</a>
         <a href="/stickers.html">Stickers</a>
-        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+        <a href="/dashboard.html" id="nav-dashboard-link" class="nav-cta">Mi Panel</a>
       </div>
       <button class="nav-mobile" aria-label="Menú">☰</button>
     </div>
   </nav>
 
-  <!-- Menu Page -->
   <div class="menu-page">
     <div class="menu-header">
       <h1>FSBBot</h1>
       <p style="color: var(--text-secondary); margin-bottom: 8px;">Toca un comando para copiarlo. Luego pégalo en el chat del bot.</p>
-      <p style="color: var(--text-muted); font-size: 0.85rem;">370 comandos · en WhatsApp escribe <code style="background: rgba(0,245,212,0.1); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">.menu</code> o <code style="background: rgba(0,245,212,0.1); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">.ayuda comando</code></p>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">
+        <span class="total-count" id="total-commands">Cargando...</span>
+        · en WhatsApp escribe <code style="background: rgba(0,245,212,0.1); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">.menu</code>
+      </p>
     </div>
 
     <!-- Category Filters -->
-    <div class="menu-categories">
+    <div class="menu-categories" id="category-filters">
       <button class="menu-cat-btn active" data-category="all">Todos</button>
-      <button class="menu-cat-btn" data-category="juegos">🎮 Juegos</button>
-      <button class="menu-cat-btn" data-category="economia">💰 Economía</button>
-      <button class="menu-cat-btn" data-category="stickers">🎨 Stickers</button>
-      <button class="menu-cat-btn" data-category="descargas">⬇️ Descargas</button>
-      <button class="menu-cat-btn" data-category="grupo">👥 Grupo</button>
-      <button class="menu-cat-btn" data-category="moderacion">🛡️ Moderación</button>
-      <button class="menu-cat-btn" data-category="bot">🤖 Tu bot</button>
     </div>
 
-    <!-- Menu Sections -->
-    <div class="container" style="padding-bottom: 80px;">
-
-      <!-- JUEGOS -->
-      <div class="menu-section" data-category="juegos" id="juegos">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🎮 JUEGOS EN EL CHAT</h3></div>
-          <div class="menu-box-body" id="menu-juegos-chat"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu juegos</span></div>
-        </div>
+    <!-- Menu Sections (loaded dynamically from API) -->
+    <div class="container" style="padding-bottom: 80px;" id="menu-container">
+      <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+        <p>Cargando comandos desde la base de datos...</p>
       </div>
-
-      <div class="menu-section" data-category="juegos">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🕹️ MINIJUEGOS RÁPIDOS</h3></div>
-          <div class="menu-box-body" id="menu-minijuegos"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu minijuegos</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="juegos">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🏰 LA TORRE</h3></div>
-          <div class="menu-box-body" id="menu-torre"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .torre</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="juegos">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>👾 ARCADE 3D</h3></div>
-          <div class="menu-box-body" id="menu-arcade"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .arcade</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="juegos">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🃏 CARTAS ANIME</h3></div>
-          <div class="menu-box-body" id="menu-cartas"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .cartas</span></div>
-        </div>
-      </div>
-
-      <!-- ECONOMÍA -->
-      <div class="menu-section" data-category="economia" id="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>💸 DINERO RÁPIDO</h3></div>
-          <div class="menu-box-body" id="menu-dinero-rapido"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .economia</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>👤 PERFIL Y OBJETOS</h3></div>
-          <div class="menu-box-body" id="menu-perfil"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu progreso</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🌃 CIUDAD NEÓN</h3></div>
-          <div class="menu-box-body" id="menu-ciudad"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .ciudad</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🏦 BANCO Y MERCADO</h3></div>
-          <div class="menu-box-body" id="menu-banco"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu economia</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🚔 ROBOS Y POLICÍA</h3></div>
-          <div class="menu-box-body" id="menu-robo-police"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu seguridad</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🎰 CASINO</h3></div>
-          <div class="menu-box-body" id="menu-casino"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .casino</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>✨ GACHA</h3></div>
-          <div class="menu-box-body" id="menu-gacha"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu gacha</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>💎 ECONOMÍA RPG</h3></div>
-          <div class="menu-box-body" id="menu-economia-rpg"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu monedas</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="economia">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>📊 PERFIL RPG</h3></div>
-          <div class="menu-box-body" id="menu-perfil-rpg"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu perfilclasico</span></div>
-        </div>
-      </div>
-
-      <!-- STICKERS -->
-      <div class="menu-section" data-category="stickers" id="stickers">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🎨 STICKERS</h3></div>
-          <div class="menu-box-body" id="menu-stickers"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu stickers</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="stickers">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>✂️ EDITAR VÍDEO Y AUDIO</h3></div>
-          <div class="menu-box-body" id="menu-edicion"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu edicion</span></div>
-        </div>
-      </div>
-
-      <!-- DESCARGAS -->
-      <div class="menu-section" data-category="descargas" id="descargas">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>⬇️ DESCARGAS Y HERRAMIENTAS</h3></div>
-          <div class="menu-box-body" id="menu-descargas"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu herramientas</span></div>
-        </div>
-      </div>
-
-      <!-- GRUPO -->
-      <div class="menu-section" data-category="grupo" id="grupo">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>👥 GRUPO Y PARTICIPANTES</h3></div>
-          <div class="menu-box-body" id="menu-miembros"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu miembros</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="grupo">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>💕 INTERACCIONES</h3></div>
-          <div class="menu-box-body" id="menu-interacciones"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu interacciones</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="grupo">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>😂 MEMES CON TU FOTO</h3></div>
-          <div class="menu-box-body" id="menu-memes"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu memes</span></div>
-        </div>
-      </div>
-
-      <!-- MODERACIÓN -->
-      <div class="menu-section" data-category="moderacion" id="moderacion">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🛡️ CONTROL</h3></div>
-          <div class="menu-box-body" id="menu-control"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu control</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="moderacion">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>⚔️ MODERACIÓN</h3></div>
-          <div class="menu-box-body" id="menu-moderacion"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu moderacion</span></div>
-        </div>
-      </div>
-
-      <div class="menu-section" data-category="moderacion">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>📋 ORGANIZACIÓN</h3></div>
-          <div class="menu-box-body" id="menu-organizacion"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu organizacion</span></div>
-        </div>
-      </div>
-
-      <!-- TU BOT -->
-      <div class="menu-section" data-category="bot" id="tu-bot">
-        <div class="menu-box">
-          <div class="menu-box-header"><h3>🤖 TU PROPIO BOT</h3></div>
-          <div class="menu-box-body" id="menu-subbot"></div>
-          <div class="menu-box-footer"><span>En WhatsApp: .menu subbot</span></div>
-        </div>
-      </div>
-
     </div>
   </div>
 
-  <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
       <div class="footer-links">
@@ -271,29 +66,140 @@
         <a href="/premium.html">Premium</a>
         <a href="/grupo.html">Grupos con bot</a>
         <a href="/registro.html">Crear cuenta</a>
+        <a href="/login.html">Iniciar sesión</a>
       </div>
-      <p class="footer-copy">© 2024 FSBBot · 370 comandos · en WhatsApp escribe <code>.menu</code> o <code>.ayuda comando</code></p>
+      <p class="footer-copy">© 2024 FSBBot · Datos en vivo desde la base de datos</p>
     </div>
   </footer>
 
+  <script src="/js/api.js"></script>
   <script src="/js/data.js"></script>
   <script src="/js/main.js"></script>
   <script>
-    // Render menu boxes from data
-    document.addEventListener('DOMContentLoaded', () => {
-      Object.entries(COMMANDS).forEach(([key, section]) => {
-        const container = document.getElementById('menu-' + key.replace(/_/g, '-'));
-        if (!container) return;
-        container.innerHTML = section.commands.map(c => `
-          <div class="menu-box-item">
-            <span class="cmd-prefix">┃ ◇</span>
-            <span class="cmd-name">.${c.cmd}</span>
-            <span class="cmd-desc">${c.desc}</span>
-            ${c.tag ? `<span class="cmd-tag ${c.tag}">${c.tag === 'group' ? 'grupo' : c.tag === 'admin' ? 'admin' : 'premium'}</span>` : ''}
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('menu-container');
+      const filtersEl = document.getElementById('category-filters');
+      const totalEl = document.getElementById('total-commands');
+
+      try {
+        // Fetch real commands from API
+        const data = await api.getCommands();
+        const { commands, total, byCategory } = data;
+
+        // Update total count
+        totalEl.textContent = `${total} comandos`;
+
+        // Build category filter buttons
+        const categoryLabels = {
+          juegos: '🎮 Juegos',
+          minijuegos: '🕹️ Minijuegos',
+          torre: '🏰 Torre',
+          arcade: '👾 Arcade',
+          cartas: '🃏 Cartas',
+          dinero: '💸 Dinero',
+          perfil: '👤 Perfil',
+          ciudad: '🌃 Ciudad',
+          banco: '🏦 Banco',
+          robos: '🚔 Robos',
+          casino: '🎰 Casino',
+          gacha: '✨ Gacha',
+          stickers: '🎨 Stickers',
+          edicion: '✂️ Edición',
+          descargas: '⬇️ Descargas',
+          grupo: '👥 Grupo',
+          interacciones: '💕 Interacciones',
+          memes: '😂 Memes',
+          control: '🛡️ Control',
+          moderacion: '⚔️ Moderación',
+          organizacion: '📋 Organización',
+          subbot: '🤖 Tu bot'
+        };
+
+        const categoryMap = {
+          juegos: 'juegos', minijuegos: 'juegos', torre: 'juegos', arcade: 'juegos', cartas: 'juegos',
+          dinero: 'economia', perfil: 'economia', ciudad: 'economia', banco: 'economia',
+          robos: 'economia', casino: 'economia', gacha: 'economia',
+          stickers: 'stickers', edicion: 'stickers',
+          descargas: 'descargas',
+          grupo: 'grupo', interacciones: 'grupo', memes: 'grupo',
+          control: 'moderacion', moderacion: 'moderacion', organizacion: 'moderacion',
+          subbot: 'bot'
+        };
+
+        // Build filter buttons
+        byCategory.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.className = 'menu-cat-btn';
+          btn.dataset.category = categoryMap[cat.category] || 'all';
+          btn.textContent = `${categoryLabels[cat.category] || cat.category} (${cat.count})`;
+          filtersEl.appendChild(btn);
+        });
+
+        // Group commands by category
+        const categories = {};
+        commands.forEach(cmd => {
+          if (!categories[cmd.category]) categories[cmd.category] = [];
+          categories[cmd.category].push(cmd);
+        });
+
+        // Render menu boxes
+        container.innerHTML = '';
+
+        Object.entries(categories).forEach(([cat, cmds]) => {
+          const label = categoryLabels[cat] || cat;
+          const icon = label.split(' ')[0];
+          const title = label.split(' ').slice(1).join(' ').toUpperCase();
+
+          const section = document.createElement('div');
+          section.className = 'menu-section';
+          section.dataset.category = categoryMap[cat] || 'all';
+
+          const items = cmds.map(c => {
+            let tag = '';
+            if (c.requires_premium) tag = '<span class="cmd-tag premium">premium</span>';
+            else if (c.requires_admin) tag = '<span class="cmd-tag admin">admin</span>';
+            else if (c.requires_group) tag = '<span class="cmd-tag group">grupo</span>';
+
+            return `
+              <div class="menu-box-item">
+                <span class="cmd-prefix">┃ ◇</span>
+                <span class="cmd-name">.${escapeHtml(c.name)}</span>
+                <span class="cmd-desc">${escapeHtml(c.description || '')}</span>
+                ${tag}
+              </div>
+            `;
+          }).join('');
+
+          section.innerHTML = `
+            <div class="menu-box">
+              <div class="menu-box-header"><h3>${icon} ${title}</h3></div>
+              <div class="menu-box-body">${items}</div>
+              <div class="menu-box-footer"><span>${cmds.length} comandos</span></div>
+            </div>
+          `;
+
+          container.appendChild(section);
+        });
+
+        // Init filters
+        initMenuFilters();
+
+      } catch (err) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 60px; color: var(--danger);">
+            <p>Error cargando comandos: ${err.message}</p>
+            <button onclick="location.reload()" class="btn btn-secondary" style="margin-top: 16px;">Reintentar</button>
           </div>
-        `).join('');
-      });
+        `;
+      }
     });
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
   </script>
 </body>
 </html>

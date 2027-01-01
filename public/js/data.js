@@ -1,543 +1,300 @@
-// FSBBot - Data: Groups and Commands
+// FSBBot - Real Data Manager
+// Loads data from API, falls back to static defaults
 
-const GROUPS = [
-  { name: 'BOT STICKERS CON AUDIO GV', bot: 'StickerBotGV', members: 198, premium: true, link: '#' },
-  { name: 'JE Estudios', bot: 'Je estudios', members: 138, premium: true, link: '#' },
-  { name: '.', bot: 'FSB WAbot', members: 18, premium: true, link: '#' },
-  { name: 'Grupo', bot: 'José_bot', members: 5, premium: true, link: '#' },
-  { name: 'FSB - SubGrupo (1)', bot: 'FSB WAbot', members: 474, premium: false, link: '#' },
-  { name: 'Stickers con audio 🐔', bot: 'FSB WAbot', members: 138, premium: false, link: '#' },
-  { name: '🦅💧𝐈𝐒𝐋𝐀 𝐏𝐑𝐎𝐇𝐈𝐁𝐈𝐃𝐀💧🦅', bot: 'FSB WAbot', members: 53, premium: false, link: '#' },
-  { name: 'Aki ago mis stickers con audio', bot: 'FSB WAbot', members: 36, premium: false, link: '#' },
-  { name: 'TUTO ROOT', bot: 'FSB WAbot', members: 27, premium: false, link: '#' },
-  { name: 'ESTIKERS CON SONIDO 🇧🇷', bot: 'FSB WAbot', members: 25, premium: false, link: '#' },
-  { name: 'STICKERS 💗', bot: 'FSB WAbot', members: 24, premium: false, link: '#' },
-  { name: 'BOT/FSB🗿', bot: 'FSB WAbot', members: 21, premium: false, link: '#' },
-  { name: 'General', bot: 'FSB WAbot', members: 15, premium: false, link: '#' },
-  { name: 'Stickers 😘', bot: 'FSB WAbot', members: 14, premium: false, link: '#' },
-  { name: 'Unofficial groups with a bot', bot: 'FSB WAbot', members: 9, premium: false, link: '#' },
-];
+const DataManager = {
+  // Cache
+  _stats: null,
+  _commands: null,
+  _groups: null,
+  _cacheExpiry: 0,
 
-const COMMANDS = {
-  juegos_chat: {
-    icon: '🎮', title: 'JUEGOS EN EL CHAT',
-    description: '3 en raya, Conecta 4, duelos, ahorcado, anagrama, completa la palabra, el distinto, adivina el personaje, mayor o menor, impostor, Uno, Mafia, damas, naval, Wordle y trivia',
-    commands: [
-      { cmd: 'ttt @rival', desc: '3 en raya' },
-      { cmd: 'c4 @rival', desc: 'Conecta 4' },
-      { cmd: 'duelo @rival 50', desc: 'Duelo por turnos con apuesta', tag: 'group' },
-      { cmd: 'ahorcado', desc: 'Ahorcado para todo el grupo', tag: 'group' },
-      { cmd: 'damas @rival', desc: 'Damas con tablero de madera', tag: 'group' },
-      { cmd: 'naval @rival', desc: 'Batalla naval', tag: 'group' },
-      { cmd: 'adivina', desc: 'Adivina el número entre todos con intentos limitados' },
-      { cmd: 'wordle', desc: 'La palabra del día en 6 intentos, por privado' },
-      { cmd: 'impostor', desc: 'Encuentra al impostor', tag: 'group' },
-      { cmd: 'uno', desc: 'Uno de 2 a 8 personas', tag: 'group' },
-      { cmd: 'mafia', desc: 'Mafia de 4 a 15 personas', tag: 'group' },
-      { cmd: 'trivia', desc: 'Trivia con puntos para el grupo', tag: 'group' },
-      { cmd: 'mates', desc: 'Carrera de cálculo mental' },
-      { cmd: 'anagrama', desc: 'Ordena las letras antes que nadie' },
-      { cmd: 'completa', desc: 'Completa la palabra' },
-      { cmd: 'distinto', desc: 'Encuentra el distinto' },
-      { cmd: 'adivinapj', desc: 'Adivina el personaje de anime pixelado' },
-      { cmd: 'mayormenor', desc: 'Mayor o menor: adivina la siguiente carta' },
-      { cmd: 'aceptar', desc: 'Acepta un reto' },
-      { cmd: 'rendirse', desc: 'Abandona la partida' },
-    ]
+  // Get real stats from API
+  async getStats() {
+    try {
+      const res = await api.getStats();
+      this._stats = res;
+      return res;
+    } catch (err) {
+      console.error('Error fetching stats:', err);
+      return { users: 0, bots: 0, commands: 0, groups: 0, groupMembers: 0, commandsUsedToday: 0 };
+    }
   },
-  minijuegos: {
-    icon: '🕹️', title: 'MINIJUEGOS RÁPIDOS',
-    description: 'Trivia, piedra papel o tijera y Chat con el Bot',
-    commands: [
-      { cmd: 'trivia', desc: 'Pregunta de trivia' },
-      { cmd: 'respuesta 2', desc: 'Responde a tu trivia' },
-      { cmd: 'ppt', desc: 'Piedra, papel o tijera' },
-      { cmd: 'jugada tijera', desc: 'Juega escribiendo' },
-      { cmd: 'bot hola', desc: 'Chat con el Bot' },
-      { cmd: 'bot acuérdate que me dan miedo las palomas', desc: 'El Bot lo apunta' },
-      { cmd: 'bot qué sabes de mí', desc: 'Te enseña lo que tiene apuntado de ti' },
-      { cmd: 'bot olvídame', desc: 'El Bot borra lo que sabe de ti' },
-      { cmd: 'bot mutear @persona 24h', desc: 'El bot deja de contestarle' },
-    ]
-  },
-  torre: {
-    icon: '🏰', title: 'LA TORRE',
-    description: 'Acción 3D en el navegador: 100 pisos con el equipo que ganas en el chat',
-    commands: [
-      { cmd: 'torre subir', desc: 'Juega el siguiente piso' },
-      { cmd: 'torre', desc: 'Tu progreso y el siguiente piso' },
-      { cmd: 'torre mejorar', desc: 'Mejora todo solo' },
-      { cmd: 'torre taller', desc: 'Taller web para equiparte' },
-      { cmd: 'torre mejoras', desc: 'Atributos, hechizos, equipo y forja' },
-      { cmd: 'torre equipo', desc: 'Tus objetos' },
-      { cmd: 'torre atributos', desc: 'Tu nivel y tu esencia' },
-      { cmd: 'torre hechizos', desc: 'Compra hechizos' },
-      { cmd: 'torre forjar', desc: 'Mejora arma y armadura' },
-      { cmd: 'torre misiones', desc: 'Tres misiones diarias' },
-      { cmd: 'torre subir 3', desc: 'Repite un piso superado' },
-      { cmd: 'torre canjear', desc: 'Cobra la partida' },
-      { cmd: 'torre ayuda', desc: 'Controles y ventajas' },
-    ]
-  },
-  arcade: {
-    icon: '👾', title: 'ARCADE 3D',
-    description: 'Cinco juegos 3D en el navegador con premios en créditos',
-    commands: [
-      { cmd: 'arcade', desc: 'Abre Bazar Neón, el menú de juegos 3D', tag: 'group' },
-      { cmd: 'carrera', desc: 'Turbina GT: carreras', tag: 'group' },
-      { cmd: 'ritmo', desc: 'Órbita Beat: ritmo', tag: 'group' },
-      { cmd: 'rebote', desc: 'Rebote Zero: rompe cristales', tag: 'group' },
-      { cmd: 'prisma', desc: 'Prisma Lab: puzle', tag: 'group' },
-      { cmd: 'aterriza', desc: 'Gravimuelle: aterriza la nave', tag: 'group' },
-      { cmd: 'premio código resultado', desc: 'Cobra la partida', tag: 'group' },
-    ]
-  },
-  cartas: {
-    icon: '🃏', title: 'CARTAS ANIME',
-    description: 'Saca personajes de anime, colecciónalos y juega en la arena web',
-    commands: [
-      { cmd: 'rw', desc: 'Saca un personaje al azar', tag: 'group' },
-      { cmd: 'c', desc: 'Reclama el personaje que salió', tag: 'group' },
-      { cmd: 'coleccion', desc: 'Tu colección en imagen', tag: 'group' },
-      { cmd: 'arena', desc: 'Arena web del grupo', tag: 'group' },
-      { cmd: 'aldea', desc: 'Aldea AFK: tus cartas ganan solas', tag: 'group' },
-      { cmd: 'cosechar', desc: 'Cobra lo que tus cartas ganaron', tag: 'group' },
-      { cmd: 'carta Rem', desc: 'Ficha de un personaje', tag: 'group' },
-      { cmd: 'personajes', desc: 'Lista de todos los personajes', tag: 'group' },
-      { cmd: 'deseos Rem', desc: 'Lista de deseos', tag: 'group' },
-      { cmd: 'album', desc: 'Cartas con dueño en el grupo', tag: 'group' },
-      { cmd: 'regalar @persona Rem', desc: 'Regala una carta', tag: 'group' },
-      { cmd: 'cambio @persona Rem por Emilia 50', desc: 'Propón un intercambio', tag: 'group' },
-      { cmd: 'vender Rem 300', desc: 'Vende una carta en el mercado', tag: 'group' },
-      { cmd: 'mercado', desc: 'Cartas en venta', tag: 'group' },
-      { cmd: 'subasta Rem 200', desc: 'Subasta de 10 minutos', tag: 'group' },
-      { cmd: 'mejorar Rem', desc: 'Sube de nivel una carta', tag: 'group' },
-      { cmd: 'despertar Rem', desc: 'Sube una estrella', tag: 'group' },
-      { cmd: 'favorita Rem', desc: 'Protege una carta', tag: 'group' },
-      { cmd: 'secuestrar @persona Rem', desc: 'Intenta robar una carta', tag: 'group' },
-      { cmd: 'liberar Rem', desc: 'Vende una carta al banco', tag: 'group' },
-    ]
-  },
-  dinero_rapido: {
-    icon: '💸', title: 'DINERO RÁPIDO',
-    description: 'Trabaja, roba, pesca o arriésgate: un comando, una historia y ganas o pierdes',
-    commands: [
-      { cmd: 'trabajar', desc: 'Trabajo honrado cada 20 min', tag: 'group' },
-      { cmd: 'crimen', desc: 'Golpes cada 30 min' },
-      { cmd: 'prostituirse', desc: 'Clientes raros cada 25 min' },
-      { cmd: 'robar', desc: 'Roba a quien pase, cada 20 min', tag: 'group' },
-      { cmd: 'mendigar', desc: 'Pide unas monedas cada 5 min' },
-      { cmd: 'cazar', desc: 'Sal de caza cada 10 min' },
-      { cmd: 'minar', desc: 'Baja a la mina cada 15 min' },
-      { cmd: 'hackear', desc: 'Todo o nada cada 40 min' },
-      { cmd: 'streamear', desc: 'Haz un directo cada 15 min' },
-      { cmd: 'pescar', desc: 'Lanza la caña cada 4 minutos' },
-      { cmd: 'aventura', desc: 'Explora cada 90 segundos' },
-      { cmd: 'apostar 10 cara', desc: 'Cara o cruz con apuesta' },
-      { cmd: 'diario', desc: 'Premio diario' },
-      { cmd: 'economia', desc: 'Tu cartera y qué tienes listo' },
-    ]
-  },
-  perfil: {
-    icon: '👤', title: 'PERFIL Y OBJETOS',
-    description: 'Tu tarjeta de perfil, tienda, objetos y tops',
-    commands: [
-      { cmd: 'perfil', desc: 'Tu tarjeta de jugador' },
-      { cmd: 'top', desc: 'Los mejores del grupo' },
-      { cmd: 'ranking', desc: 'Ranking de XP del grupo', tag: 'group' },
-      { cmd: 'ranking global', desc: 'Ranking de XP de todos los chats' },
-      { cmd: 'tienda', desc: 'Tienda de objetos' },
-      { cmd: 'comprar armadura', desc: 'Compra un objeto' },
-      { cmd: 'usar pocion', desc: 'Recupera salud' },
-      { cmd: 'inventario', desc: 'Tus objetos y tu pesca' },
-      { cmd: 'transferir @persona 50', desc: 'Envía créditos a otro', tag: 'group' },
-      { cmd: 'editarperfil', desc: 'Personaliza tu tarjeta' },
-      { cmd: 'setbio Fan de los juegos', desc: 'Tu biografía' },
-      { cmd: 'setcolor', desc: 'Color de tu tarjeta' },
-      { cmd: 'setfondo', desc: 'Fondo de tu tarjeta' },
-    ]
-  },
-  ciudad: {
-    icon: '🌃', title: 'CIUDAD NEÓN',
-    description: 'Mapa interactivo y misión cooperativa del grupo',
-    commands: [
-      { cmd: 'ciudad', desc: 'Mapa interactivo de la ciudad', tag: 'group' },
-      { cmd: 'contrato', desc: 'Misión cooperativa del grupo', tag: 'group' },
-    ]
-  },
-  banco: {
-    icon: '🏦', title: 'BANCO Y MERCADO',
-    description: 'Guarda tus créditos y compra o vende a otros jugadores',
-    commands: [
-      { cmd: 'banco', desc: 'Tu cartera y tu bóveda', tag: 'group' },
-      { cmd: 'depositar 25', desc: 'Guarda en la bóveda', tag: 'group' },
-      { cmd: 'retirar 25', desc: 'Saca de la bóveda', tag: 'group' },
-      { cmd: 'mercado objetos', desc: 'Pociones y espadas', tag: 'group' },
-      { cmd: 'vender pocion 2 25', desc: 'Vende un lote', tag: 'group' },
-      { cmd: 'oferta código', desc: 'Detalle de una oferta', tag: 'group' },
-      { cmd: 'compraroferta código', desc: 'Compra una oferta', tag: 'group' },
-      { cmd: 'cancelaroferta código', desc: 'Retira tu oferta', tag: 'group' },
-      { cmd: 'registro', desc: 'Tus últimos movimientos', tag: 'group' },
-    ]
-  },
-  robo_police: {
-    icon: '🚔', title: 'ROBOS Y POLICÍA',
-    description: 'Roba créditos ficticios, protégete o sal de patrulla',
-    commands: [
-      { cmd: 'riesgo on', desc: 'Entra en los robos', tag: 'group' },
-      { cmd: 'robar @jugador', desc: 'Intenta robar', tag: 'group' },
-      { cmd: 'blindaje', desc: 'Protégete 12 horas', tag: 'group' },
-      { cmd: 'defensa', desc: 'Tu blindaje e inmunidad' },
-      { cmd: 'policia', desc: 'Patrullas y vigilancia' },
-      { cmd: 'patrullar', desc: 'Patrulla 20 minutos' },
-      { cmd: 'casos', desc: 'Investigaciones abiertas' },
-      { cmd: 'investigar código', desc: 'Investiga un caso' },
-      { cmd: 'botin', desc: 'Cobra el botín recuperado' },
-    ]
-  },
-  casino: {
-    icon: '🎰', title: 'CASINO',
-    description: 'Ruleta 3D, blackjack y bote del grupo',
-    commands: [
-      { cmd: 'ruleta rojo 5', desc: 'Apuesta en la ruleta', tag: 'group' },
-      { cmd: 'blackjack 5', desc: 'Juega al blackjack' },
-      { cmd: 'bj pedir', desc: 'Pide carta' },
-      { cmd: 'bote', desc: 'Bote del grupo' },
-      { cmd: 'entrarbote código', desc: 'Compra un boleto', tag: 'group' },
-      { cmd: 'verificarbote código', desc: 'Comprueba un sorteo' },
-    ]
-  },
-  gacha: {
-    icon: '✨', title: 'GACHA',
-    description: 'RPG clásico: saca personajes, reclámalos, vota y comercia',
-    commands: [
-      { cmd: 'rw', desc: 'Saca un personaje al azar', tag: 'group' },
-      { cmd: 'c', desc: 'Reclama el personaje', tag: 'group' },
-      { cmd: 'coleccion', desc: 'Tu harem', tag: 'group' },
-      { cmd: 'carta Rem', desc: 'Ficha de un personaje', tag: 'group' },
-      { cmd: 'imagenpj Rem', desc: 'Imagen al azar', tag: 'group' },
-      { cmd: 'videopj Rem', desc: 'Vídeo corto', tag: 'group' },
-      { cmd: 'votar Rem', desc: 'Sube el valor', tag: 'group' },
-      { cmd: 'cartas', desc: 'Tus esperas', tag: 'group' },
-      { cmd: 'vender 25000 Rem', desc: 'Pon a la venta', tag: 'group' },
-      { cmd: 'mercado', desc: 'Personajes en venta', tag: 'group' },
-      { cmd: 'comprar Rem', desc: 'Compra un personaje', tag: 'group' },
-      { cmd: 'quitarventa Rem', desc: 'Retira de la venta', tag: 'group' },
-      { cmd: 'cambio Rem / Emilia', desc: 'Propón intercambio', tag: 'group' },
-      { cmd: 'regalar @persona Rem', desc: 'Regala un personaje', tag: 'group' },
-      { cmd: 'regalartodo @persona', desc: 'Regala todo tu harem', tag: 'group' },
-      { cmd: 'liberar Rem', desc: 'Suelta un personaje', tag: 'group' },
-      { cmd: 'favorita Rem', desc: 'Tu personaje favorito', tag: 'group' },
-      { cmd: 'album', desc: 'Harems con más valor', tag: 'group' },
-      { cmd: 'toppj', desc: 'Personajes con más valor', tag: 'group' },
-      { cmd: 'topfavoritos', desc: 'Personajes favoritos', tag: 'group' },
-      { cmd: 'serie Re:Zero', desc: 'Personajes de una obra', tag: 'group' },
-      { cmd: 'listaseries', desc: 'Todas las obras', tag: 'group' },
-    ]
-  },
-  economia_rpg: {
-    icon: '💎', title: 'ECONOMÍA RPG',
-    description: 'RPG clásico: trabaja, apuesta, roba y guarda en el banco',
-    commands: [
-      { cmd: 'trabajar', desc: 'Trabaja y cobra', tag: 'group' },
-      { cmd: 'prostituirse', desc: 'Clientes de todo tipo' },
-      { cmd: 'crimen', desc: 'Golpes que pagan bien' },
-      { cmd: 'diario', desc: 'Premio diario', tag: 'group' },
-      { cmd: 'robar @persona', desc: 'Roba parte de la cartera', tag: 'group' },
-      { cmd: 'banco', desc: 'Tu cartera, tu banco y el total', tag: 'group' },
-      { cmd: 'depositar todo', desc: 'Guarda dinero', tag: 'group' },
-      { cmd: 'retirar 5000', desc: 'Saca dinero', tag: 'group' },
-      { cmd: 'apostar 5000 cruz', desc: 'Cara o cruz', tag: 'group' },
-      { cmd: 'ruleta rojo 5000', desc: 'Ruleta', tag: 'group' },
-      { cmd: 'transferir 25000 @persona', desc: 'Dale dinero', tag: 'group' },
-      { cmd: 'top', desc: 'Los más ricos del grupo', tag: 'group' },
-      { cmd: 'economia', desc: 'Tus esperas', tag: 'group' },
-    ]
-  },
-  perfil_rpg: {
-    icon: '📊', title: 'PERFIL RPG',
-    description: 'RPG clásico: nivel, cumpleaños, pareja, amigos e insignias',
-    commands: [
-      { cmd: 'perfil', desc: 'Tu perfil', tag: 'group' },
-      { cmd: 'nivel', desc: 'Tu nivel y tu experiencia', tag: 'group' },
-      { cmd: 'ranking', desc: 'Ranking de experiencia', tag: 'group' },
-      { cmd: 'setbio Fan del anime', desc: 'Tu descripción', tag: 'group' },
-      { cmd: 'setgenero mujer', desc: 'Tu género', tag: 'group' },
-      { cmd: 'setcumple 25/12', desc: 'Tu cumpleaños', tag: 'group' },
-      { cmd: 'cumples', desc: 'Próximos cumpleaños', tag: 'group' },
-      { cmd: 'matrimonio @persona', desc: 'Pide matrimonio', tag: 'group' },
-      { cmd: 'divorcio', desc: 'Te divorcias', tag: 'group' },
-      { cmd: 'historialmatrimonio', desc: 'Tu historial', tag: 'group' },
-      { cmd: 'beso @persona te quiero', desc: 'Interacciones con GIF', tag: 'group' },
-      { cmd: 'mejoramigo @persona', desc: 'Hasta 3 mejores amigos', tag: 'group' },
-      { cmd: 'insignias', desc: 'Tus insignias', tag: 'group' },
-      { cmd: 'listainsignias', desc: 'Todas las insignias', tag: 'group' },
-    ]
-  },
-  stickers: {
-    icon: '🎨', title: 'STICKERS',
-    description: 'Stickers normales, con sonido o listos en un paso',
-    commands: [
-      { cmd: 'sticker', desc: 'Foto, GIF o vídeo a sticker' },
-      { cmd: 'sa', desc: 'Sticker con sonido' },
-      { cmd: 'sapro', desc: 'Sticker con sonido, todo en un paso' },
-      { cmd: 'sp', desc: 'Sticker premium', tag: 'premium' },
-      { cmd: 'wm texto1|texto2', desc: 'Tu firma en los stickers' },
-      { cmd: 'pack anime', desc: 'Crea tu pack de stickers' },
-      { cmd: 'buscapack absolute cinema', desc: 'Busca packs en sticker.ly' },
-      { cmd: 'brat hoy no trabajo', desc: 'Sticker con tu texto al estilo brat' },
-      { cmd: 'reaccionsticker', desc: 'Reacciona con un sticker' },
-    ]
-  },
-  edicion: {
-    icon: '✂️', title: 'EDITAR VÍDEO Y AUDIO',
-    description: 'Quitar franjas o el fondo, mejorar fotos, recortar, subir volumen y pasar a MP3, MP4 o imagen',
-    commands: [
-      { cmd: 'sinfranjas', desc: 'Quita las franjas' },
-      { cmd: 'rezise', desc: 'Recorta a 512 × 512' },
-      { cmd: 'sinfondo', desc: 'Quita el fondo de una foto' },
-      { cmd: 'hd', desc: 'Mejora una foto borrosa' },
-      { cmd: 'volumen 3', desc: 'Sube el volumen' },
-      { cmd: 'cortar 0:10 0:25', desc: 'Recorta un audio o vídeo' },
-      { cmd: 'karaoke', desc: 'Separa la voz y la música', tag: 'premium' },
-      { cmd: 'tomp3', desc: 'Saca el audio en MP3' },
-      { cmd: 'toimg', desc: 'Convierte un sticker en imagen' },
-      { cmd: 'tomp4', desc: 'Convierte a vídeo MP4' },
-      { cmd: 'quality', desc: 'Comprime un vídeo, foto o PDF' },
-    ]
-  },
-  descargas: {
-    icon: '⬇️', title: 'DESCARGAS Y HERRAMIENTAS',
-    description: 'Vídeos y fotos de TikTok, Instagram, X, Facebook, Pinterest y YouTube, manga y utilidades',
-    commands: [
-      { cmd: 'tt https://vm.tiktok.com/...', desc: 'Vídeo de TikTok sin marca de agua' },
-      { cmd: 'ig https://www.instagram.com/...', desc: 'Reel, vídeo o fotos de Instagram' },
-      { cmd: 'tw https://x.com/...', desc: 'Fotos, vídeos y GIF de X (Twitter)' },
-      { cmd: 'fb https://www.facebook.com/...', desc: 'Vídeo, reel o fotos de Facebook' },
-      { cmd: 'threads https://www.threads.com/...', desc: 'Fotos y vídeos de Threads' },
-      { cmd: 'pinterest gatos negros', desc: 'Busca fotos en Pinterest' },
-      { cmd: 'spotify https://open.spotify.com/...', desc: 'Canción de Spotify en audio' },
-      { cmd: 'mediafire https://...', desc: 'Archivos de MediaFire y Google Drive' },
-      { cmd: 'yt https://youtu.be/...', desc: 'Vídeo o canción de YouTube' },
-      { cmd: 'ytaudio el malo', desc: 'Canción de YouTube por nombre' },
-      { cmd: 'ytvideo el malo', desc: 'Vídeo de YouTube por nombre' },
-      { cmd: 'manga chainsaw man', desc: 'Busca manga, manhwa o manhua' },
-      { cmd: 'mangadl chainsaw man 10', desc: 'Descarga capítulos en PDF' },
-      { cmd: 'anime frieren', desc: 'Ficha de un anime' },
-      { cmd: 'gif abrazo anime', desc: 'Busca un GIF y te lo manda' },
-      { cmd: 'tourl', desc: 'Sube un archivo y te da su enlace' },
-      { cmd: 'crearqr https://...', desc: 'Hace un código QR' },
-      { cmd: 'wiki agujero negro', desc: 'Resumen de Wikipedia' },
-      { cmd: 'shazam', desc: 'Qué canción suena' },
-      { cmd: 'letra yellow coldplay', desc: 'Letra de una canción' },
-      { cmd: 'traducir inglés hola', desc: 'Traduce un texto o audio' },
-      { cmd: 'voz hola a todos', desc: 'Dice tu texto en nota de voz' },
-      { cmd: 'imitar stitch hola', desc: 'Dice tu texto con voz de personaje', tag: 'premium' },
-      { cmd: 'leer', desc: 'Copia el texto de una foto' },
-      { cmd: 'clima Buenos Aires', desc: 'El tiempo en una ciudad' },
-      { cmd: 'calcular (12 + 4) / 2', desc: 'Calculadora' },
-      { cmd: 'hora America/Argentina/Mendoza', desc: 'Hora en cualquier país' },
-      { cmd: 'msj @usuario texto', desc: 'Mensaje que solo ve una persona' },
-      { cmd: 'tempmail', desc: 'Correo temporal', tag: 'premium' },
-      { cmd: 'sorteo pizza | empanadas | sushi', desc: 'Elige al azar' },
-      { cmd: 'dado 20', desc: 'Tira un dado' },
-      { cmd: 'moneda', desc: 'Cara o cruz' },
-      { cmd: 'formato', desc: 'Arregla texto para WhatsApp' },
-      { cmd: 'ping', desc: 'Estado del servidor' },
-      { cmd: 'contador', desc: 'Contador global' },
-    ]
-  },
-  miembros: {
-    icon: '👥', title: 'GRUPO Y PARTICIPANTES',
-    description: 'Registro, reglas, AFK, encuestas y reportes',
-    commands: [
-      { cmd: 'registrar', desc: 'Regístrate en el grupo', tag: 'group' },
-      { cmd: 'reglas', desc: 'Lee las reglas del grupo', tag: 'group' },
-      { cmd: 'encuesta Cena | Viernes | Sábado', desc: 'Crea una encuesta' },
-      { cmd: 'reportar motivo', desc: 'Avisa a los admins', tag: 'group' },
-      { cmd: 'esbot', desc: 'Comprueba si es un bot' },
-      { cmd: 'grupo', desc: 'Ajustes y estado del grupo' },
-      { cmd: 'afk comiendo', desc: 'Avisa de que no estás', tag: 'group' },
-      { cmd: 'wallpaper', desc: 'Fondo de chat compartido' },
-    ]
-  },
-  interacciones: {
-    icon: '💕', title: 'INTERACCIONES',
-    description: 'Besos, abrazos, bonks y más con GIF, y el vínculo entre miembros',
-    commands: [
-      { cmd: 'beso @persona', desc: 'Un beso con GIF', tag: 'group' },
-      { cmd: 'abrazo @persona', desc: 'Un abrazo', tag: 'group' },
-      { cmd: 'bonk @persona', desc: 'Golpe en la cabeza', tag: 'group' },
-      { cmd: 'llorar', desc: 'Sin mencionar también funciona', tag: 'group' },
-      { cmd: 'vinculo @persona', desc: 'Vuestra historia', tag: 'group' },
-      { cmd: 'interacciones', desc: 'Lista completa de 96 acciones' },
-    ]
-  },
-  memes: {
-    icon: '😂', title: 'MEMES CON TU FOTO',
-    description: 'Tarjetas, memes y stickers con la foto de alguien, y logros automáticos',
-    commands: [
-      { cmd: 'memes', desc: 'Lista de todos los memes' },
-      { cmd: 'logros', desc: 'Logros que has ganado' },
-      { cmd: 'cita', desc: 'Un mensaje hecho sticker' },
-      { cmd: 'gaycard @persona', desc: 'Carnet LGBTQ+ con la bandera' },
-      { cmd: 'otaku @persona', desc: 'Carnet de otaku' },
-      { cmd: 'simp @persona', desc: 'Tarjeta oficial de simp' },
-      { cmd: 'sebusca @persona', desc: 'Cartel de «Se busca» One Piece' },
-      { cmd: 'scouter @persona', desc: 'Nivel de pelea Dragon Ball' },
-      { cmd: 'pokecarta @persona', desc: 'Carta coleccionable Pokémon' },
-      { cmd: 'jojo @persona', desc: 'To be continued' },
-      { cmd: 'wasted @persona', desc: 'Wasted como en GTA' },
-      { cmd: 'respect @persona', desc: 'Misión superada, GTA San Andreas' },
-      { cmd: 'amongus @persona', desc: 'Expulsado de Among Us' },
-      { cmd: 'ship @persona @persona', desc: 'Compatibilidad de dos personas', tag: 'group' },
-      { cmd: 'futcard @persona', desc: 'Carta de futbolista' },
-      { cmd: 'revista @persona', desc: 'Portada de revista' },
-      { cmd: 'thanos @persona', desc: 'Thanos: ¿a qué precio?' },
-      { cmd: 'spiderman @persona @persona', desc: 'Los dos Spider-Man', tag: 'group' },
-      { cmd: 'batman @persona @persona', desc: 'Batman corrige a Robin', tag: 'group' },
-      { cmd: 'siemprefue @persona', desc: 'Los astronautas: siempre lo fue' },
-      { cmd: 'pigeon @persona', desc: '¿Esto es una paloma?' },
-      { cmd: 'doge @persona', desc: 'Doge fuerte y Cheems' },
-      { cmd: 'gru @persona', desc: 'El plan de Gru' },
-      { cmd: 'calamardo @persona @persona', desc: 'Calamardo mira por la ventana', tag: 'group' },
-      { cmd: 'pergamino @persona', desc: 'El pergamino de la verdad' },
-      { cmd: 'elglobo @persona', desc: 'El globo que se escapa' },
-      { cmd: 'dosbotones @persona', desc: 'La difícil elección' },
-      { cmd: 'todobien @persona', desc: 'Todo está bien, en llamas' },
-      { cmd: 'stonks @persona', desc: 'Stonks: siempre hacia arriba' },
-      { cmd: 'alianza @persona @persona', desc: 'El choque de manos épico', tag: 'group' },
-      { cmd: 'noticia @persona', desc: 'Última hora: noticia sobre alguien' },
-      { cmd: 'google @persona', desc: 'Lo que la gente busca sobre alguien' },
-      { cmd: 'factura @persona', desc: 'Factura por daños emocionales' },
-      { cmd: 'sims @persona', desc: 'Sus necesidades, como en Los Sims' },
-      { cmd: 'buzz @persona @persona', desc: 'Buzz y Woody', tag: 'group' },
-      { cmd: 'scooby @persona', desc: 'Scooby-Doo: quién estaba debajo' },
-      { cmd: 'burla @persona', desc: 'Bob Esponja se burla' },
-      { cmd: 'galaxybrain @persona', desc: 'El cerebro que se expande' },
-      { cmd: 'letrero @persona', desc: 'Los Simpson: no me hagas señalar' },
-      { cmd: 'dragones @persona', desc: 'Los tres dragones' },
-      { cmd: 'megamind @persona', desc: 'Megamente hace la pregunta' },
-      { cmd: 'reunion @persona', desc: 'La reunión que termina mal' },
-      { cmd: 'trofeo @persona', desc: 'Aquí iría su trofeo' },
-      { cmd: 'doscaminos @persona', desc: 'Los dos caminos: el peor' },
-      { cmd: 'kermit @persona', desc: 'La rana y su lado oscuro' },
-      { cmd: 'panik @persona', desc: 'Panik, kalm, panik' },
-      { cmd: 'titere @persona', desc: 'El títere que mira a otro lado' },
-      { cmd: 'cerodias @persona', desc: 'Cero días sin que vuelva a hacerlo' },
-      { cmd: 'migrana @persona', desc: 'Tipos de dolor de cabeza' },
-      { cmd: 'esperando @persona', desc: 'El esqueleto que sigue esperando' },
-      { cmd: 'pikachu @persona', desc: 'Pikachu sorprendido' },
-      { cmd: 'imaginacion @persona', desc: 'Bob Esponja y el arcoíris' },
-      { cmd: 'nuestro @persona', desc: 'Bugs Bunny: lo tuyo es nuestro' },
-      { cmd: 'fry @persona', desc: 'Fry sospecha' },
-      { cmd: 'elegante @persona', desc: 'Winnie Pooh con esmoquin' },
-      { cmd: 'triggered @persona', desc: 'Sticker animado temblando', tag: 'premium' },
-      { cmd: 'petpet @persona', desc: 'Sticker animado: caricia', tag: 'premium' },
-      { cmd: 'chasquido @persona', desc: 'Sticker: polvo con chasquido', tag: 'premium' },
-    ]
-  },
-  control: {
-    icon: '🛡️', title: 'CONTROL',
-    description: 'Antispam, antiporno, antirrobo, filtros, roles y actividad',
-    commands: [
-      { cmd: 'configurar', desc: 'Configuración rápida del grupo', tag: 'admin' },
-      { cmd: 'activar', desc: 'Panel de funciones del grupo', tag: 'admin' },
-      { cmd: 'activar antispam', desc: 'Frena el spam', tag: 'admin' },
-      { cmd: 'activar antiporno', desc: 'Borra contenido +18', tag: 'admin' },
-      { cmd: 'noporn', desc: 'Corrige un falso positivo', tag: 'admin' },
-      { cmd: 'activar antirrobo', desc: 'Evita que roben el grupo', tag: 'admin' },
-      { cmd: 'filtro añadir palabra', desc: 'Prohíbe una palabra', tag: 'admin' },
-      { cmd: 'borrar', desc: 'Borra un mensaje para todos', tag: 'admin' },
-      { cmd: 'promover @persona', desc: 'Da admin', tag: 'admin' },
-      { cmd: 'advertencias', desc: 'Lista de advertencias', tag: 'admin' },
-      { cmd: 'activar modoadmin', desc: 'El bot solo responde a admins', tag: 'admin' },
-      { cmd: 'desactivar ruleta', desc: 'Apaga un comando en el grupo', tag: 'admin' },
-      { cmd: 'desactivar anuncios', desc: 'El bot deja de preguntar', tag: 'admin' },
-      { cmd: 'actividad', desc: 'Quién escribe más', tag: 'admin' },
-      { cmd: 'estadisticas', desc: 'Estadísticas del grupo', tag: 'admin' },
-      { cmd: 'activar logros', desc: 'El bot da logros graciosos', tag: 'admin' },
-      { cmd: 'activar voces', desc: 'El bot contesta en audio', tag: 'admin' },
-      { cmd: 'activar informe', desc: 'Estadísticas cada lunes', tag: 'premium' },
-      { cmd: 'inactivos 7', desc: 'Quién no escribe', tag: 'admin' },
-    ]
-  },
-  moderacion: {
-    icon: '⚔️', title: 'MODERACIÓN',
-    description: 'Advertencias, expulsiones, reportes, antibots y radar',
-    commands: [
-      { cmd: 'advertir @persona motivo', desc: 'Registra una advertencia', tag: 'admin' },
-      { cmd: 'expulsar @persona', desc: 'Expulsa con confirmación', tag: 'admin' },
-      { cmd: 'cerrar grupo', desc: 'Cierra el grupo: solo admins', tag: 'admin' },
-      { cmd: 'abrir group', desc: 'Abre el grupo', tag: 'admin' },
-      { cmd: 'horario 23:00 08:00', desc: 'Horario del grupo', tag: 'admin' },
-      { cmd: 'activar ingresos', desc: 'Aprueba a quien entra', tag: 'admin' },
-      { cmd: 'aprobar 10', desc: 'Acepta solicitudes', tag: 'admin' },
-      { cmd: 'activar autoaprobar', desc: 'Aprobación automática', tag: 'admin' },
-      { cmd: 'reportes', desc: 'Ver reportes abiertos', tag: 'admin' },
-      { cmd: 'resolver código', desc: 'Cierra un reporte', tag: 'admin' },
-      { cmd: 'activar antibots', desc: 'Detecta bots de otros', tag: 'admin' },
-      { cmd: 'activar antienlaces', desc: 'Borra invitaciones a otros grupos', tag: 'admin' },
-      { cmd: 'antienlaces instagram tiktok', desc: 'Elige qué enlaces se borran', tag: 'premium' },
-      { cmd: 'listanegra @persona motivo', desc: 'Lista negra del grupo', tag: 'premium' },
-      { cmd: 'activar noregreso', desc: 'Quien sale no vuelve', tag: 'premium' },
-      { cmd: 'activar antiraid cerrar 10', desc: 'Antiraid que cierra el grupo', tag: 'premium' },
-      { cmd: 'antibots permitir', desc: 'Marca un bot de confianza', tag: 'admin' },
-      { cmd: 'radar', desc: 'Estado del radar y alertas', tag: 'admin' },
-      { cmd: 'gestion', desc: 'Panel avanzado del grupo', tag: 'admin' },
-    ]
-  },
-  organizacion: {
-    icon: '📋', title: 'ORGANIZACIÓN',
-    description: 'Reglas, bienvenidas, avisos, menciones y eventos',
-    commands: [
-      { cmd: 'setreglas texto', desc: 'Publica las reglas', tag: 'admin' },
-      { cmd: 'bienvenida texto', desc: 'Tarjeta de bienvenida', tag: 'admin' },
-      { cmd: 'despedida texto', desc: 'Tarjeta de despedida', tag: 'admin' },
-      { cmd: 'todos Reunión en 5 minutos', desc: 'Menciona a todos', tag: 'admin' },
-      { cmd: 'notificar Mañana no hay clase', desc: 'Notifica sin lista', tag: 'admin' },
-      { cmd: 'notificar 09:00 Buenos días', desc: 'Programa un aviso', tag: 'premium' },
-      { cmd: 'aviso texto', desc: 'Publica un aviso destacado', tag: 'admin' },
-      { cmd: 'evento Reunión | AAAA-MM-DD | desc', desc: 'Crea un evento de WhatsApp', tag: 'admin' },
-      { cmd: 'setnombre Nuevo nombre', desc: 'Cambia el nombre del grupo', tag: 'admin' },
-      { cmd: 'setdesc texto', desc: 'Cambia la descripción', tag: 'admin' },
-      { cmd: 'setfoto', desc: 'Cambia la foto del grupo', tag: 'admin' },
-    ]
-  },
-  subbot: {
-    icon: '🤖', title: 'TU PROPIO BOT',
-    description: 'Convierte tu número en un bot y personalízalo desde una web',
-    commands: [
-      { cmd: 'mibot', desc: 'Crea tu propio bot o subbot' },
-      { cmd: 'premium', desc: 'Tu plan y lo que incluye' },
-      { cmd: 'terminos', desc: 'Términos y condiciones' },
-      { cmd: 'check 34612345678', desc: 'Revisa un número de WhatsApp' },
-      { cmd: 'botpublico', desc: 'Plaza fija gratis' },
-      { cmd: 'migrupo enlace', desc: 'Pon tu grupo en la portada' },
-      { cmd: 'idioma en', desc: 'Idioma del bot: es o en' },
-      { cmd: 'apagar', desc: 'Apaga tu bot sin desvincularlo' },
-      { cmd: 'encender', desc: 'Enciende tu bot otra vez' },
-      { cmd: 'subbots', desc: 'Grupos con bot disponibles' },
-      { cmd: 'reportarfallo', desc: 'Avisa de un error interno' },
-      { cmd: 'recibido', desc: 'Confirma que te llegó un aviso' },
-      { cmd: 'borrarbot', desc: 'Cierra la sesión de tu bot' },
-    ]
-  },
-};
 
-// Render groups on homepage
-document.addEventListener('DOMContentLoaded', () => {
-  const groupsList = document.getElementById('groups-list');
-  if (groupsList) {
-    const displayGroups = GROUPS.slice(0, 8);
+  // Get real commands from API
+  async getCommands(category = null) {
+    try {
+      const res = await api.getCommands(category);
+      this._commands = res;
+      return res;
+    } catch (err) {
+      console.error('Error fetching commands:', err);
+      return { commands: [], total: 0, byCategory: [] };
+    }
+  },
+
+  // Get real groups from API
+  async getGroups() {
+    try {
+      const res = await api.getGroups();
+      this._groups = res;
+      return res;
+    } catch (err) {
+      console.error('Error fetching groups:', err);
+      return { groups: [], total: 0, totalMembers: 0 };
+    }
+  },
+
+  // Get command categories
+  async getCategories() {
+    try {
+      const res = await api.getCommandCategories();
+      return res;
+    } catch (err) {
+      console.error('Error fetching categories:', err);
+      return [];
+    }
+  },
+
+  // Render stats on homepage
+  async renderStats() {
+    const stats = await this.getStats();
+
+    // Update counter elements
+    const botCounter = document.querySelector('.subbot-counter');
+    if (botCounter) {
+      this._animateCounter(botCounter, stats.bots);
+      botCounter.dataset.target = stats.bots;
+    }
+
+    const cmdCounter = document.querySelector('.command-counter');
+    if (cmdCounter) {
+      cmdCounter.textContent = stats.commands + '+';
+    }
+
+    const userCounter = document.querySelector('.user-counter');
+    if (userCounter) {
+      this._animateCounter(userCounter, stats.users);
+    }
+
+    const groupCounter = document.querySelector('.group-counter');
+    if (groupCounter) {
+      groupCounter.textContent = stats.groups;
+    }
+
+    const memberCounter = document.querySelector('.member-counter');
+    if (memberCounter) {
+      memberCounter.textContent = this._formatNumber(stats.groupMembers);
+    }
+
+    const todayCmds = document.querySelector('.today-commands');
+    if (todayCmds) {
+      todayCmds.textContent = stats.commandsUsedToday;
+    }
+  },
+
+  // Render groups on homepage
+  async renderGroups(limit = 8) {
+    const data = await this.getGroups();
+    const groupsList = document.getElementById('groups-list');
+    if (!groupsList) return;
+
+    const displayGroups = data.groups.slice(0, limit);
+    if (displayGroups.length === 0) {
+      groupsList.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+          <p style="font-size: 1.1rem; margin-bottom: 8px;">Aún no hay grupos con bot</p>
+          <p style="font-size: 0.9rem;">Crea tu bot y añade tu primer grupo</p>
+        </div>
+      `;
+      return;
+    }
+
     groupsList.innerHTML = displayGroups.map(g => `
       <div class="group-card">
         <div class="group-info">
-          <div class="group-name">${g.premium ? '<span class="group-badge-premium">✦ Premium </span>' : ''}${g.name}</div>
-          <div class="group-meta">Bot: ${g.bot} · ${g.members} miembros</div>
+          <div class="group-name">
+            ${g.is_premium ? '<span class="group-badge-premium">✦ Premium </span>' : ''}
+            ${g.is_official ? '<span class="group-badge-premium">★ Oficial </span>' : ''}
+            ${this._escapeHtml(g.name)}
+          </div>
+          <div class="group-meta">Bot: ${this._escapeHtml(g.bot_name || 'Sin bot')} · ${g.member_count} miembros</div>
         </div>
-        <a href="${g.link}" class="group-join">Unirse</a>
+        <a href="${g.invite_link || '#'}" class="group-join" ${g.invite_link ? 'target="_blank"' : 'onclick="return false"'}>
+          ${g.invite_link ? 'Unirse' : 'Sin enlace'}
+        </a>
       </div>
     `).join('');
+  },
+
+  // Render menu page from real data
+  async renderMenuPage() {
+    const data = await this.getCommands();
+    const container = document.querySelector('.container[style*="padding-bottom"]');
+    if (!container) return;
+
+    // Update header count
+    const headerEl = document.querySelector('.menu-header p:last-child code');
+    if (headerEl) {
+      // Update the total shown
+    }
+
+    // Clear existing static menu sections
+    const existingSections = container.querySelectorAll('.menu-section');
+    existingSections.forEach(s => s.remove());
+
+    // Group commands by category
+    const categories = {};
+    data.commands.forEach(cmd => {
+      if (!categories[cmd.category]) categories[cmd.category] = [];
+      categories[cmd.category].push(cmd);
+    });
+
+    const categoryIcons = {
+      juegos: '🎮', minijuegos: '🕹️', torre: '🏰', arcade: '👾',
+      cartas: '🃏', dinero: '💸', perfil: '👤', ciudad: '🌃',
+      banco: '🏦', robos: '🚔', casino: '🎰', gacha: '✨',
+      stickers: '🎨', edicion: '✂️', descargas: '⬇️',
+      grupo: '👥', interacciones: '💕', memes: '😂',
+      control: '🛡️', moderacion: '⚔️', organizacion: '📋',
+      subbot: '🤖'
+    };
+
+    const categoryNames = {
+      juegos: 'JUEGOS EN EL CHAT',
+      minijuegos: 'MINIJUEGOS RÁPIDOS',
+      torre: 'LA TORRE',
+      arcade: 'ARCADE 3D',
+      cartas: 'CARTAS ANIME',
+      dinero: 'DINERO RÁPIDO',
+      perfil: 'PERFIL Y OBJETOS',
+      ciudad: 'CIUDAD NEÓN',
+      banco: 'BANCO Y MERCADO',
+      robos: 'ROBOS Y POLICÍA',
+      casino: 'CASINO',
+      gacha: 'GACHA',
+      stickers: 'STICKERS',
+      edicion: 'EDITAR VÍDEO Y AUDIO',
+      descargas: 'DESCARGAS Y HERRAMIENTAS',
+      grupo: 'GRUPO Y PARTICIPANTES',
+      interacciones: 'INTERACCIONES',
+      memes: 'MEMES CON TU FOTO',
+      control: 'CONTROL',
+      moderacion: 'MODERACIÓN',
+      organizacion: 'ORGANIZACIÓN',
+      subbot: 'TU PROPIO BOT'
+    };
+
+    const categoryMap = {
+      juegos: 'juegos', minijuegos: 'juegos', torre: 'juegos', arcade: 'juegos', cartas: 'juegos',
+      dinero: 'economia', perfil: 'economia', ciudad: 'economia', banco: 'economia',
+      robos: 'economia', casino: 'economia', gacha: 'economia',
+      stickers: 'stickers', edicion: 'stickers',
+      descargas: 'descargas',
+      grupo: 'grupo', interacciones: 'grupo', memes: 'grupo',
+      control: 'moderacion', moderacion: 'moderacion', organizacion: 'moderacion',
+      subbot: 'bot'
+    };
+
+    // Create sections
+    const totalCommands = data.total;
+    Object.entries(categories).forEach(([cat, cmds]) => {
+      const icon = categoryIcons[cat] || '📋';
+      const title = categoryNames[cat] || cat.toUpperCase();
+      const catFilter = categoryMap[cat] || 'all';
+
+      const section = document.createElement('div');
+      section.className = 'menu-section';
+      section.dataset.category = catFilter;
+
+      section.innerHTML = `
+        <div class="menu-box">
+          <div class="menu-box-header"><h3>${icon} ${title}</h3></div>
+          <div class="menu-box-body">
+            ${cmds.map(c => `
+              <div class="menu-box-item">
+                <span class="cmd-prefix">┃ ◇</span>
+                <span class="cmd-name">.${this._escapeHtml(c.name)}</span>
+                <span class="cmd-desc">${this._escapeHtml(c.description || '')}</span>
+                ${c.requires_premium ? '<span class="cmd-tag premium">premium</span>' : ''}
+                ${c.requires_admin ? '<span class="cmd-tag admin">admin</span>' : ''}
+                ${c.requires_group && !c.requires_admin ? '<span class="cmd-tag group">grupo</span>' : ''}
+              </div>
+            `).join('')}
+          </div>
+          <div class="menu-box-footer"><span>${cmds.length} comandos</span></div>
+        </div>
+      `;
+
+      container.appendChild(section);
+    });
+
+    // Update total in header
+    const totalEl = document.querySelector('.menu-header');
+    if (totalEl) {
+      const existingCount = totalEl.querySelector('.total-count');
+      if (existingCount) {
+        existingCount.textContent = `${totalCommands} comandos`;
+      }
+    }
+  },
+
+  // Render all groups page
+  async renderAllGroups() {
+    const data = await this.getGroups();
+    const list = document.getElementById('all-groups-list');
+    if (!list) return;
+
+    if (data.groups.length === 0) {
+      list.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+          <p style="font-size: 1.2rem; margin-bottom: 12px;">No hay grupos todavía</p>
+          <p>Sé el primero en crear un grupo con bot.</p>
+          <a href="/registro.html" class="btn btn-primary" style="margin-top: 24px; display: inline-flex;">Crear mi bot</a>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = data.groups.map(g => `
+      <div class="group-card">
+        <div class="group-info">
+          <div class="group-name">
+            ${g.is_premium ? '<span class="group-badge-premium">✦ Premium </span>' : ''}
+            ${g.is_official ? '<span class="group-badge-premium">★ Oficial </span>' : ''}
+            ${this._escapeHtml(g.name)}
+          </div>
+          <div class="group-meta">Bot: ${this._escapeHtml(g.bot_name || 'Sin bot')} · ${g.member_count} miembros</div>
+        </div>
+        <a href="${g.invite_link || '#'}" class="group-join" ${g.invite_link ? 'target="_blank"' : 'onclick="return false"'}>
+          ${g.invite_link ? 'Unirse' : 'Sin enlace'}
+        </a>
+      </div>
+    `).join('');
+  },
+
+  // Helpers
+  _animateCounter(el, target) {
+    let current = 0;
+    const step = Math.max(1, Math.ceil(target / 60));
+    const interval = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(interval); }
+      el.textContent = current;
+    }, 30);
+  },
+
+  _formatNumber(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+    return num.toString();
+  },
+
+  _escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
   }
-});
+};
+
+window.DataManager = DataManager;
