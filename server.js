@@ -8,6 +8,7 @@ require('./db/memory');
 
 const authRoutes = require('./routes/auth');
 const apiRoutes = require('./routes/api');
+const whatsappRoutes = require('./routes/whatsapp');
 const { optionalAuth } = require('./auth/middleware');
 
 const app = express();
@@ -42,6 +43,7 @@ app.use((req, res, next) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/whatsapp', whatsappRoutes);
 app.use('/api', apiRoutes);
 
 // Serve static files with caching

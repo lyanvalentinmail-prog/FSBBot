@@ -81,10 +81,18 @@
       const filtersEl = document.getElementById('category-filters');
       const totalEl = document.getElementById('total-commands');
 
+      console.log('Menu page loaded, fetching commands...');
+
       try {
         // Fetch real commands from API
-        const data = await api.getCommands();
+        const response = await fetch('/api/commands');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
         const { commands, total, byCategory } = data;
+
+        console.log(`Loaded ${commands.length} commands`);
 
         // Update total count
         totalEl.textContent = `${total} comandos`;
