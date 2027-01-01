@@ -1,308 +1,374 @@
-const db = require('./init');
+// Data models using in-memory store (Vercel/serverless compatible)
+const data = require('./memory');
+
+// Helper: find item in Map by predicate
+function findInMap(map, predicate) {
+  for (const item of map.values()) {
+    if (predicate(item)) return item;
+  }
+  return null;
+}
+
+function filterMap(map, predicate) {
+  const results = [];
+  for (const item of map.values()) {
+    if (predicate(item)) results.push(item);
+  }
+  return results;
+}
 
 // ========== USERS ==========
 const User = {
   create(username, email, password_hash, phone = null) {
-    const stmt = db.prepare(`
-      INSERT INTO users (username, email, password_hash, phone)
-      VALUES (?, ?, ?, ?)
-    `);
-    const result = stmt.run(username, email, password_hash, phone);
-    return this.findById(result.lastInsertRowid);
+    const id = data.nextId.users++;
+    const user = {
+      id,
+      username,
+      email,
+      password_hash,
+      phone,
+      created_at: new Date().toISOString(),
+      is_admin: 0
+    };
+    data.users.set(id, user);
+    return { ...user };
   },
 
   findById(id) {
-    return db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const user = data.users.get(id);
+    return user ? { ...user } : null;
   },
 
   findByEmail(email) {
-    return db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const user = findInMap(data.users, u => u.email === email);
+    return user ? { ...user } : null;
   },
 
   findByUsername(username) {
-    return db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    const user = findInMap(data.users, u => u.username === username);
+    return user ? { ...user } : null;
   },
 
   update(id, fields) {
-    const sets = [];
-    const values = [];
-    for (const [key, value] of Object.entries(fields)) {
-      sets.push(`${key} = ?`);
-      values.push(value);
-    }
-    values.push(id);
-    db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...values);
-    return this.findById(id);
+    const user = data.users.get(id);
+    if (!user) return null;
+    Object.assign(user, fields);
+    return { ...user };
   },
 
   count() {
-    return db.prepare('SELECT COUNT(*) as count FROM users').get().count;
+    return data.users.size;
   },
 
   getAll() {
-    return db.prepare('SELECT id, username, email, phone, created_at, is_admin FROM users ORDER BY created_at DESC').all();
+    return filterMap(data.users, () => true).map(u => ({
+      id: u.id,
+      username: u.username,
+      email: u.email,
+      phone: u.phone,
+      created_at: u.created_at,
+      is_admin: u.is_admin
+    }));
   }
 };
 
 // ========== BOTS ==========
 const Bot = {
   create(user_id, phone, name = 'FSBBot') {
-    const stmt = db.prepare(`
-      INSERT INTO bots (user_id, phone, name)
-      VALUES (?, ?, ?)
-    `);
-    const result = stmt.run(user_id, phone, name);
-    return this.findById(result.lastInsertRowid);
+    const id = data.nextId.bots++;
+    const bot = {
+      id,
+      user_id,
+      phone,
+      name,
+      currency: 'coins',
+      prefix: '.',
+      greeting: '¡Hola! Soy {name}, tu bot de WhatsApp.',
+      status: 'active',
+      is_public: 0,
+      is_premium: 0,
+      premium_expires: null,
+      cover_image: null,
+      commands_used: 0,
+      created_at: new Date().toISOString(),
+      last_active: new Date().toISOString()
+    };
+    data.bots.set(id, bot);
+    return { ...bot };
   },
 
   findById(id) {
-    return db.prepare('SELECT * FROM bots WHERE id = ?').get(id);
+    const bot = data.bots.get(id);
+    return bot ? { ...bot } : null;
   },
 
   findByUserId(user_id) {
-    return db.prepare('SELECT * FROM bots WHERE user_id = ? ORDER BY created_at DESC').all(user_id);
+    return filterMap(data.bots, b => b.user_id === user_id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .map(b => ({ ...b }));
   },
 
   findByPhone(phone) {
-    return db.prepare('SELECT * FROM bots WHERE phone = ?').get(phone);
+    const bot = findInMap(data.bots, b => b.phone === phone);
+    return bot ? { ...bot } : null;
   },
 
   findPublic() {
-    return db.prepare(`
-      SELECT b.*, u.username as owner_name
-      FROM bots b
-      JOIN users u ON b.user_id = u.id
-      WHERE b.is_public = 1 AND b.status = 'active'
-      ORDER BY b.created_at DESC
-    `).all();
+    const publicBots = filterMap(data.bots, b => b.is_public === 1 && b.status === 'active');
+    return publicBots.map(b => {
+      const owner = data.users.get(b.user_id);
+      return { ...b, owner_name: owner ? owner.username : null };
+    });
   },
 
   update(id, fields) {
-    const sets = [];
-    const values = [];
-    for (const [key, value] of Object.entries(fields)) {
-      sets.push(`${key} = ?`);
-      values.push(value);
-    }
-    values.push(id);
-    db.prepare(`UPDATE bots SET ${sets.join(', ')} WHERE id = ?`).run(...values);
-    return this.findById(id);
+    const bot = data.bots.get(id);
+    if (!bot) return null;
+    Object.assign(bot, fields);
+    return { ...bot };
   },
 
   delete(id) {
-    db.prepare('DELETE FROM bots WHERE id = ?').run(id);
+    data.bots.delete(id);
   },
 
   count() {
-    return db.prepare("SELECT COUNT(*) as count FROM bots WHERE status = 'active'").get().count;
+    return filterMap(data.bots, b => b.status === 'active').length;
   },
 
   countPublic() {
-    return db.prepare("SELECT COUNT(*) as count FROM bots WHERE is_public = 1 AND status = 'active'").get().count;
+    return filterMap(data.bots, b => b.is_public === 1 && b.status === 'active').length;
   },
 
   countPremium() {
-    return db.prepare("SELECT COUNT(*) as count FROM bots WHERE is_premium = 1 AND status = 'active'").get().count;
+    return filterMap(data.bots, b => b.is_premium === 1 && b.status === 'active').length;
   },
 
   incrementCommandsUsed(id) {
-    db.prepare(`
-      UPDATE bots
-      SET commands_used = commands_used + 1, last_active = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(id);
+    const bot = data.bots.get(id);
+    if (bot) {
+      bot.commands_used++;
+      bot.last_active = new Date().toISOString();
+    }
   }
 };
 
 // ========== GROUPS ==========
 const Group = {
   create(bot_id, name, invite_code, invite_link = null, member_count = 0, is_premium = 0, is_official = 0) {
-    const stmt = db.prepare(`
-      INSERT INTO groups (bot_id, name, invite_code, invite_link, member_count, is_premium, is_official)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    const result = stmt.run(bot_id, name, invite_code, invite_link, member_count, is_premium, is_official);
-    return this.findById(result.lastInsertRowid);
+    const id = data.nextId.groups++;
+    const group = {
+      id,
+      bot_id,
+      name,
+      invite_code,
+      invite_link,
+      member_count,
+      is_premium,
+      is_official,
+      created_at: new Date().toISOString()
+    };
+    data.groups.set(id, group);
+    return { ...group };
   },
 
   findById(id) {
-    return db.prepare('SELECT * FROM groups WHERE id = ?').get(id);
+    const group = data.groups.get(id);
+    return group ? { ...group } : null;
   },
 
   findByInviteCode(code) {
-    return db.prepare('SELECT * FROM groups WHERE invite_code = ?').get(code);
+    const group = findInMap(data.groups, g => g.invite_code === code);
+    return group ? { ...group } : null;
   },
 
   findAll() {
-    return db.prepare(`
-      SELECT g.*, b.name as bot_name, b.phone as bot_phone, u.username as owner_name
-      FROM groups g
-      LEFT JOIN bots b ON g.bot_id = b.id
-      LEFT JOIN users u ON b.user_id = u.id
-      ORDER BY g.member_count DESC, g.created_at DESC
-    `).all();
+    const groups = filterMap(data.groups, () => true)
+      .sort((a, b) => b.member_count - a.member_count || new Date(b.created_at) - new Date(a.created_at));
+
+    return groups.map(g => {
+      const bot = g.bot_id ? data.bots.get(g.bot_id) : null;
+      const owner = bot ? data.users.get(bot.user_id) : null;
+      return {
+        ...g,
+        bot_name: bot ? bot.name : null,
+        bot_phone: bot ? bot.phone : null,
+        owner_name: owner ? owner.username : null
+      };
+    });
   },
 
   findWithBots() {
-    return db.prepare(`
-      SELECT g.*, b.name as bot_name
-      FROM groups g
-      LEFT JOIN bots b ON g.bot_id = b.id
-      WHERE g.bot_id IS NOT NULL
-      ORDER BY g.member_count DESC
-    `).all();
+    return filterMap(data.groups, g => g.bot_id !== null).map(g => {
+      const bot = data.bots.get(g.bot_id);
+      return { ...g, bot_name: bot ? bot.name : null };
+    });
   },
 
   update(id, fields) {
-    const sets = [];
-    const values = [];
-    for (const [key, value] of Object.entries(fields)) {
-      sets.push(`${key} = ?`);
-      values.push(value);
-    }
-    values.push(id);
-    db.prepare(`UPDATE groups SET ${sets.join(', ')} WHERE id = ?`).run(...values);
-    return this.findById(id);
+    const group = data.groups.get(id);
+    if (!group) return null;
+    Object.assign(group, fields);
+    return { ...group };
   },
 
   delete(id) {
-    db.prepare('DELETE FROM groups WHERE id = ?').run(id);
+    data.groups.delete(id);
   },
 
   count() {
-    return db.prepare('SELECT COUNT(*) as count FROM groups').get().count;
+    return data.groups.size;
   },
 
   countMembers() {
-    const result = db.prepare('SELECT COALESCE(SUM(member_count), 0) as total FROM groups').get();
-    return result.total;
+    let total = 0;
+    for (const g of data.groups.values()) {
+      total += g.member_count;
+    }
+    return total;
   }
 };
 
 // ========== COMMANDS ==========
 const Command = {
   findAll() {
-    return db.prepare('SELECT * FROM commands ORDER BY category, name').all();
+    return filterMap(data.commands, () => true)
+      .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
   },
 
   findByCategory(category) {
-    return db.prepare('SELECT * FROM commands WHERE category = ? ORDER BY name').all(category);
+    return filterMap(data.commands, c => c.category === category)
+      .sort((a, b) => a.name.localeCompare(b.name));
   },
 
   findByName(name) {
-    return db.prepare('SELECT * FROM commands WHERE name = ? LIMIT 1').get(name);
+    const cmd = findInMap(data.commands, c => c.name === name);
+    return cmd ? { ...cmd } : null;
   },
 
   count() {
-    return db.prepare('SELECT COUNT(DISTINCT name) as count FROM commands').get().count;
+    const uniqueNames = new Set();
+    for (const cmd of data.commands.values()) {
+      uniqueNames.add(cmd.name);
+    }
+    return uniqueNames.size;
   },
 
   countByCategory() {
-    return db.prepare(`
-      SELECT category, COUNT(*) as count
-      FROM commands
-      GROUP BY category
-      ORDER BY count DESC
-    `).all();
+    const counts = {};
+    for (const cmd of data.commands.values()) {
+      counts[cmd.category] = (counts[cmd.category] || 0) + 1;
+    }
+    return Object.entries(counts)
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count);
   }
 };
 
 // ========== COMMAND LOGS ==========
 const CommandLog = {
   create(bot_id, command_id, user_phone = null, group_id = null) {
-    const stmt = db.prepare(`
-      INSERT INTO command_logs (bot_id, command_id, user_phone, group_id)
-      VALUES (?, ?, ?, ?)
-    `);
-    const result = stmt.run(bot_id, command_id, user_phone, group_id);
-    return result.lastInsertRowid;
+    const id = data.nextId.command_logs++;
+    const log = {
+      id,
+      bot_id,
+      command_id,
+      user_phone,
+      group_id,
+      executed_at: new Date().toISOString()
+    };
+    data.command_logs.set(id, log);
+    return id;
   },
 
   countToday() {
-    return db.prepare(`
-      SELECT COUNT(*) as count FROM command_logs
-      WHERE date(executed_at) = date('now')
-    `).get().count;
+    const today = new Date().toISOString().split('T')[0];
+    return filterMap(data.command_logs, l => l.executed_at.startsWith(today)).length;
   },
 
   countThisWeek() {
-    return db.prepare(`
-      SELECT COUNT(*) as count FROM command_logs
-      WHERE executed_at >= datetime('now', '-7 days')
-    `).get().count;
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    return filterMap(data.command_logs, l => l.executed_at >= weekAgo).length;
   },
 
   countTotal() {
-    return db.prepare('SELECT COUNT(*) as count FROM command_logs').get().count;
+    return data.command_logs.size;
   },
 
   getTopCommands(limit = 10) {
-    return db.prepare(`
-      SELECT c.name, c.category, COUNT(*) as usage_count
-      FROM command_logs cl
-      JOIN commands c ON cl.command_id = c.id
-      GROUP BY cl.command_id
-      ORDER BY usage_count DESC
-      LIMIT ?
-    `).all(limit);
+    const counts = {};
+    for (const log of data.command_logs.values()) {
+      counts[log.command_id] = (counts[log.command_id] || 0) + 1;
+    }
+    return Object.entries(counts)
+      .map(([cmdId, usage_count]) => {
+        const cmd = data.commands.get(parseInt(cmdId));
+        return { name: cmd ? cmd.name : 'unknown', category: cmd ? cmd.category : 'unknown', usage_count };
+      })
+      .sort((a, b) => b.usage_count - a.usage_count)
+      .slice(0, limit);
   },
 
   getTopBots(limit = 10) {
-    return db.prepare(`
-      SELECT b.id, b.name, b.phone, COUNT(cl.id) as usage_count
-      FROM command_logs cl
-      JOIN bots b ON cl.bot_id = b.id
-      GROUP BY cl.bot_id
-      ORDER BY usage_count DESC
-      LIMIT ?
-    `).all(limit);
+    const counts = {};
+    for (const log of data.command_logs.values()) {
+      counts[log.bot_id] = (counts[log.bot_id] || 0) + 1;
+    }
+    return Object.entries(counts)
+      .map(([botId, usage_count]) => {
+        const bot = data.bots.get(parseInt(botId));
+        return { id: parseInt(botId), name: bot ? bot.name : 'unknown', phone: bot ? bot.phone : '', usage_count };
+      })
+      .sort((a, b) => b.usage_count - a.usage_count)
+      .slice(0, limit);
   }
 };
 
 // ========== SESSIONS ==========
 const Session = {
   create(user_id, token_hash, expires_at) {
-    const stmt = db.prepare(`
-      INSERT INTO sessions (user_id, token_hash, expires_at)
-      VALUES (?, ?, ?)
-    `);
-    const result = stmt.run(user_id, token_hash, expires_at);
-    return result.lastInsertRowid;
+    const id = data.nextId.sessions++;
+    const session = { id, user_id, token_hash, expires_at, created_at: new Date().toISOString() };
+    data.sessions.set(id, session);
+    return id;
   },
 
   findByTokenHash(hash) {
-    return db.prepare(`
-      SELECT * FROM sessions
-      WHERE token_hash = ? AND expires_at > datetime('now')
-    `).get(hash);
+    const session = findInMap(data.sessions, s => s.token_hash === hash && s.expires_at > new Date().toISOString());
+    return session ? { ...session } : null;
   },
 
   deleteByUserId(user_id) {
-    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user_id);
+    for (const [id, session] of data.sessions.entries()) {
+      if (session.user_id === user_id) {
+        data.sessions.delete(id);
+      }
+    }
   },
 
   cleanExpired() {
-    db.prepare("DELETE FROM sessions WHERE expires_at <= datetime('now')").run();
+    const now = new Date().toISOString();
+    for (const [id, session] of data.sessions.entries()) {
+      if (session.expires_at <= now) {
+        data.sessions.delete(id);
+      }
+    }
   }
 };
 
 // ========== SYSTEM STATS ==========
 const SystemStats = {
   get(key) {
-    const row = db.prepare('SELECT value FROM system_stats WHERE key = ?').get(key);
+    const row = data.system_stats.get(key);
     return row ? row.value : null;
   },
 
   set(key, value) {
-    db.prepare(`
-      INSERT INTO system_stats (key, value, updated_at)
-      VALUES (?, ?, CURRENT_TIMESTAMP)
-      ON CONFLICT(key) DO UPDATE SET value = ?, updated_at = CURRENT_TIMESTAMP
-    `).run(key, value, value);
+    data.system_stats.set(key, { value, updated_at: new Date().toISOString() });
   },
 
   getAll() {
-    return db.prepare('SELECT key, value, updated_at FROM system_stats').all();
+    return filterMap(data.system_stats, () => true);
   }
 };
 

@@ -1,130 +1,26 @@
-const Database = require('better-sqlite3');
-const path = require('path');
-const fs = require('fs');
+// In-memory database store for Vercel/serverless compatibility
+// Same API as SQLite version but stores data in Maps
 
-const DB_PATH = path.join(__dirname, '..', 'data', 'fsbbot.db');
+const data = {
+  users: new Map(),
+  bots: new Map(),
+  groups: new Map(),
+  commands: new Map(),
+  command_logs: new Map(),
+  sessions: new Map(),
+  system_stats: new Map(),
+  nextId: {
+    users: 1,
+    bots: 1,
+    groups: 1,
+    commands: 1,
+    command_logs: 1,
+    sessions: 1
+  }
+};
 
-// Asegurar directorio data
-if (!fs.existsSync(path.join(__dirname, '..', 'data'))) {
-  fs.mkdirSync(path.join(__dirname, '..', 'data'), { recursive: true });
-}
-
-const db = new Database(DB_PATH);
-
-// Configurar PRAGMA para mejor rendimiento
-db.pragma('journal_mode = WAL');
-db.pragma('synchronous = NORMAL');
-db.pragma('foreign_keys = ON');
-
-// Crear tablas
-db.exec(`
-  -- Usuarios
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT UNIQUE NOT NULL,
-    email TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    phone TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    is_admin INTEGER DEFAULT 0
-  );
-
-  -- Bots (subbots) creados por usuarios
-  CREATE TABLE IF NOT EXISTS bots (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    phone TEXT NOT NULL,
-    name TEXT DEFAULT 'FSBBot',
-    currency TEXT DEFAULT 'coins',
-    prefix TEXT DEFAULT '.',
-    greeting TEXT DEFAULT '¡Hola! Soy {name}, tu bot de WhatsApp.',
-    status TEXT DEFAULT 'active',
-    is_public INTEGER DEFAULT 0,
-    is_premium INTEGER DEFAULT 0,
-    premium_expires DATETIME,
-    cover_image TEXT,
-    commands_used INTEGER DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_active DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-
-  -- Grupos donde hay bots funcionando
-  CREATE TABLE IF NOT EXISTS groups (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    bot_id INTEGER,
-    name TEXT NOT NULL,
-    invite_code TEXT UNIQUE,
-    invite_link TEXT,
-    member_count INTEGER DEFAULT 0,
-    is_premium INTEGER DEFAULT 0,
-    is_official INTEGER DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (bot_id) REFERENCES bots(id) ON DELETE SET NULL
-  );
-
-  -- Comandos registrados en el sistema
-  CREATE TABLE IF NOT EXISTS commands (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category TEXT NOT NULL,
-    name TEXT NOT NULL,
-    description TEXT,
-    requires_group INTEGER DEFAULT 0,
-    requires_admin INTEGER DEFAULT 0,
-    requires_premium INTEGER DEFAULT 0,
-    UNIQUE(category, name)
-  );
-
-  -- Logs de comandos usados (para métricas)
-  CREATE TABLE IF NOT EXISTS command_logs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    bot_id INTEGER,
-    command_id INTEGER,
-    user_phone TEXT,
-    group_id INTEGER,
-    executed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (bot_id) REFERENCES bots(id) ON DELETE SET NULL,
-    FOREIGN KEY (command_id) REFERENCES commands(id) ON DELETE SET NULL
-  );
-
-  -- Sesiones de usuario
-  CREATE TABLE IF NOT EXISTS sessions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    token_hash TEXT NOT NULL,
-    expires_at DATETIME NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-
-  -- Estadísticas generales del sistema
-  CREATE TABLE IF NOT EXISTS system_stats (
-    key TEXT PRIMARY KEY,
-    value TEXT,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-
-  -- Índices para queries rápidas
-  CREATE INDEX IF NOT EXISTS idx_bots_user_id ON bots(user_id);
-  CREATE INDEX IF NOT EXISTS idx_bots_status ON bots(status);
-  CREATE INDEX IF NOT EXISTS idx_groups_bot_id ON groups(bot_id);
-  CREATE INDEX IF NOT EXISTS idx_command_logs_bot_id ON command_logs(bot_id);
-  CREATE INDEX IF NOT EXISTS idx_command_logs_executed_at ON command_logs(executed_at);
-  CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
-`);
-
-// Sembrar comandos del sistema si no existen
-const commandsCount = db.prepare('SELECT COUNT(*) as count FROM commands').get();
-if (commandsCount.count === 0) {
-  seedCommands(db);
-}
-
-function seedCommands(db) {
-  const insertCmd = db.prepare(`
-    INSERT INTO commands (category, name, description, requires_group, requires_admin, requires_premium)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-
+// Seed commands
+function seedCommands() {
   const commands = [
     // Juegos
     ['juegos', 'ttt', '3 en raya', 0, 0, 0],
@@ -164,11 +60,17 @@ function seedCommands(db) {
     ['arcade', 'aterriza', 'Gravimuelle aterriza', 1, 0, 0],
     ['arcade', 'premio', 'Cobra la partida', 1, 0, 0],
     // Cartas anime
+    ['cartas', 'rw', 'Saca personaje al azar', 1, 0, 0],
+    ['cartas', 'c', 'Reclama personaje', 1, 0, 0],
+    ['cartas', 'coleccion', 'Tu colección', 1, 0, 0],
     ['cartas', 'arena', 'Arena web del grupo', 1, 0, 0],
     ['cartas', 'aldea', 'Aldea AFK', 1, 0, 0],
     ['cartas', 'cosechar', 'Cobra recados', 1, 0, 0],
+    ['cartas', 'carta', 'Ficha personaje', 1, 0, 0],
     ['cartas', 'personajes', 'Lista personajes', 1, 0, 0],
+    ['cartas', 'mercado', 'Cartas en venta', 1, 0, 0],
     ['cartas', 'subasta', 'Subasta 10 minutos', 1, 0, 0],
+    ['cartas', 'mejorar', 'Sube nivel carta', 1, 0, 0],
     // Dinero rápido
     ['dinero', 'trabajar', 'Trabajo honrado', 1, 0, 0],
     ['dinero', 'crimen', 'Golpes', 0, 0, 0],
@@ -450,14 +352,23 @@ function seedCommands(db) {
     ['subbot', 'borrarbot', 'Cierra sesión bot', 0, 0, 0],
   ];
 
-  const insertMany = db.transaction((cmds) => {
-    for (const cmd of cmds) {
-      insertCmd.run(...cmd);
-    }
+  commands.forEach(([category, name, description, requires_group, requires_admin, requires_premium]) => {
+    const id = data.nextId.commands++;
+    data.commands.set(id, {
+      id,
+      category,
+      name,
+      description,
+      requires_group,
+      requires_admin,
+      requires_premium
+    });
   });
 
-  insertMany(commands);
-  console.log(`✓ Seeded ${commands.length} commands into database`);
+  console.log(`✓ Seeded ${commands.length} commands into memory`);
 }
 
-module.exports = db;
+// Initialize
+seedCommands();
+
+module.exports = data;

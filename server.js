@@ -3,8 +3,8 @@ const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 
-// Inicializar base de datos (crea tablas si no existen)
-require('./db/init');
+// Initialize in-memory database
+require('./db/memory');
 
 const authRoutes = require('./routes/auth');
 const apiRoutes = require('./routes/api');
