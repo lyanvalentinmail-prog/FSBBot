@@ -1,0 +1,25 @@
+# Render Blueprint - FSBBot
+# Deploy: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: fsbbot
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    domains: []
+    # Response headers
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN

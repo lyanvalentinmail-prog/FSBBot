@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta · FSBBot</title>
+  <meta name="description" content="Crea tu cuenta gratis y ten tu propio bot de WhatsApp en dos minutos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#como-funciona">Cómo funciona</a>
+        <a href="/#grupos">Grupos</a>
+        <a href="/#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="guide-hero">
+    <span class="badge">Crear cuenta</span>
+    <h1>Crea tu bot en <em>dos minutos.</em></h1>
+    <p>Usuario, email y contraseña. Es gratis y no necesitas tarjeta.</p>
+  </div>
+
+  <div class="container" style="max-width: 500px; padding-bottom: 80px;">
+    <form class="guide-steps" onsubmit="event.preventDefault(); alert('¡Registro completado! (Demo)');" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px;">
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Nombre de usuario</label>
+        <input type="text" required placeholder="tu_usuario" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Email</label>
+        <input type="email" required placeholder="tu@email.com" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Contraseña</label>
+        <input type="password" required placeholder="••••••••" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Número de WhatsApp</label>
+        <input type="tel" required placeholder="+34 612 345 678" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="margin-bottom: 32px;">
+        <label style="display: flex; align-items: flex-start; gap: 8px; color: var(--text-muted); font-size: 0.85rem; cursor: pointer;">
+          <input type="checkbox" required style="margin-top: 3px; accent-color: var(--accent);">
+          Acepto los <a href="#" style="color: var(--accent);">términos y condiciones</a> y la <a href="#" style="color: var(--accent);">política de privacidad</a>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 16px;">Crear mi bot gratis 🚀</button>
+      <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.85rem;">¿Ya tienes cuenta? <a href="#" style="color: var(--accent);">Inicia sesión</a></p>
+    </form>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/grupos.html">Bot para grupos</a>
+        <a href="/premium.html">Premium</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

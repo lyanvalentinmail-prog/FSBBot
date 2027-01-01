@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grupos con bot · FSBBot</title>
+  <meta name="description" content="Entra a un grupo con un bot de WhatsApp funcionando ahora mismo. Juega, usa la economía y los stickers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#como-funciona">Cómo funciona</a>
+        <a href="/#grupos">Grupos</a>
+        <a href="/#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="guide-hero">
+    <span class="badge">◈ Grupos</span>
+    <h1>Entra y juega <em>con gente.</em></h1>
+    <p>Grupos de la comunidad con un subbot dentro, funcionando ahora mismo. El botón toma turnos entre todos. Solo el etiquetado «Oficial» es nuestro: no compartas datos personales.</p>
+  </div>
+
+  <div class="container" style="padding-bottom: 80px;">
+    <div class="groups-grid" id="all-groups-list"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/grupos.html">Bot para grupos</a>
+        <a href="/premium.html">Premium</a>
+        <a href="/registro.html">Crear cuenta</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('all-groups-list');
+      if (list) {
+        list.innerHTML = GROUPS.map(g => `
+          <div class="group-card">
+            <div class="group-info">
+              <div class="group-name">${g.premium ? '<span class="group-badge-premium">✦ Premium </span>' : ''}${g.name}</div>
+              <div class="group-meta">Bot: ${g.bot} · ${g.members} miembros</div>
+            </div>
+            <a href="${g.link}" class="group-join">Unirse</a>
+          </div>
+        `).join('');
+      }
+    });
+  </script>
+</body>
+</html>
