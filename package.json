@@ -7,15 +7,24 @@
     "start": "node server.js",
     "dev": "node server.js"
   },
-  "keywords": ["whatsapp", "bot", "stickers", "games", "real-time"],
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "stickers",
+    "games",
+    "real-time"
+  ],
   "author": "FSBBot",
   "license": "MIT",
   "dependencies": {
+    "@whiskeysockets/baileys": "^7.4.0",
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.6",
     "express": "^4.18.2",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
   },
   "engines": {
     "node": ">=18.0.0"

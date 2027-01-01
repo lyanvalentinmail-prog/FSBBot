@@ -361,7 +361,8 @@
               <div class="bot-card-stat">Creado: <strong>${new Date(bot.created_at).toLocaleDateString()}</strong></div>
             </div>
             <div class="bot-card-actions">
-              <button class="btn-sm primary" onclick="editBot(${bot.id})">Configurar</button>
+              <a href="/link.html?bot=${bot.id}" class="btn-sm primary" style="text-decoration: none; display: inline-flex; align-items: center;">🔗 Vincular</a>
+              <button class="btn-sm" onclick="editBot(${bot.id})">⚙️ Configurar</button>
               <button class="btn-sm" onclick="toggleBotStatus(${bot.id}, '${bot.status}')">
                 ${bot.status === 'active' ? '⏸ Pausar' : '▶ Activar'}
               </button>

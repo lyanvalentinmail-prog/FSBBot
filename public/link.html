@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vincular Bot · FSBBot</title>
+  <meta name="description" content="Vincula tu bot de WhatsApp usando código QR o código de vinculación.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <style>
+    .link-page {
+      min-height: 100vh;
+      padding-top: 100px;
+      padding-bottom: 80px;
+    }
+    .link-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .link-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .link-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .link-header p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Bot selector */
+    .bot-selector {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .bot-selector label {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .bot-selector select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .bot-selector select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Method tabs */
+    .method-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .method-tab {
+      flex: 1;
+      padding: 14px 20px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    .method-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .method-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    /* Link card */
+    .link-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    /* QR Section */
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .qr-image-wrapper {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 245, 212, 0.1);
+    }
+    .qr-image-wrapper img {
+      display: block;
+      width: 280px;
+      height: 280px;
+    }
+    .qr-expiry {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .qr-expiry span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Pairing Section */
+    .pairing-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .pairing-container.active {
+      display: flex;
+    }
+    .phone-input-wrapper {
+      width: 100%;
+      max-width: 300px;
+    }
+    .phone-input-wrapper label {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .phone-input-wrapper input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .phone-input-wrapper input:focus {
+      border-color: var(--accent);
+    }
+    .pairing-code-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 4px;
+      padding: 20px 32px;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+    }
+    .pairing-instructions {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 400px;
+    }
+    .pairing-instructions ol {
+      text-align: left;
+      padding-left: 20px;
+      margin-top: 12px;
+    }
+    .pairing-instructions li {
+      margin-bottom: 8px;
+    }
+
+    /* Status */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .status-badge.connecting {
+      background: rgba(255, 171, 0, 0.15);
+      color: var(--warning);
+    }
+    .status-badge.connected {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--success);
+    }
+    .status-badge.disconnected {
+      background: rgba(255, 82, 82, 0.15);
+      color: var(--danger);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-badge.connected .status-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Connected state */
+    .connected-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .connected-state.active {
+      display: flex;
+    }
+    .connected-icon {
+      font-size: 4rem;
+    }
+    .connected-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+    .connected-phone {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    .link-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Loading */
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error */
+    .error-message {
+      background: rgba(255, 82, 82, 0.1);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 16px;
+      display: none;
+    }
+    .error-message.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/dashboard.html" style="color: var(--accent);">Mi Panel</a>
+        <a href="#" id="logout-btn" class="nav-cta">Salir</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="link-page">
+    <div class="link-container">
+      <div class="link-header">
+        <h1>🔗 Vincular Bot</h1>
+        <p>Conecta tu bot de WhatsApp usando código QR o código de vinculación</p>
+      </div>
+
+      <!-- Bot Selector -->
+      <div class="bot-selector">
+        <label for="bot-select">Selecciona tu bot:</label>
+        <select id="bot-select">
+          <option value="">Cargando bots...</option>
+        </select>
+      </div>
+
+      <!-- Method Tabs -->
+      <div class="method-tabs">
+        <button class="method-tab active" data-method="qr">📱 Código QR</button>
+        <button class="method-tab" data-method="pairing">🔢 Código de vinculación</button>
+      </div>
+
+      <!-- Link Card -->
+      <div class="link-card">
+        <!-- QR Method -->
+        <div class="qr-container" id="qr-method">
+          <div id="qr-loading" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+            <div class="loading-spinner" style="width: 40px; height: 40px;"></div>
+            <p style="color: var(--text-secondary);">Generando código QR...</p>
+          </div>
+
+          <div id="qr-display" style="display: none;">
+            <div class="qr-image-wrapper">
+              <img id="qr-image" src="" alt="QR Code">
+            </div>
+            <p class="qr-expiry">El código expira en <span id="qr-timer">60</span>s</p>
+          </div>
+
+          <div class="pairing-instructions" id="qr-instructions" style="display: none;">
+            <ol>
+              <li>Abre <strong>WhatsApp</strong> en tu teléfono</li>
+              <li>Ve a <strong>Dispositivos vinculados</strong></li>
+              <li>Toca <strong>Vincular un dispositivo</strong></li>
+              <li>Escanea este código QR</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Pairing Method -->
+        <div class="pairing-container" id="pairing-method">
+          <div class="phone-input-wrapper">
+            <label for="phone-input">Número de teléfono (con código de país):</label>
+            <input type="tel" id="phone-input" placeholder="+598 99 123 456" value="">
+          </div>
+
+          <button class="btn btn-primary" id="generate-pairing-btn" style="padding: 12px 32px;">
+            Generar código
+          </button>
+
+          <div id="pairing-code-section" style="display: none;">
+            <div class="pairing-code-display" id="pairing-code">--------</div>
+            <div class="pairing-instructions">
+              <ol>
+                <li>Abre <strong>WhatsApp</strong> en tu teléfono</li>
+                <li>Ve a <strong>Dispositivos vinculados</strong></li>
+                <li>Toca <strong>Vincular con número de teléfono</strong></li>
+                <li>Ingresa el código de arriba</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected State -->
+        <div class="connected-state" id="connected-state">
+          <div class="connected-icon">✅</div>
+          <div class="connected-text">¡Bot vinculado exitosamente!</div>
+          <div class="connected-phone" id="connected-phone">+598 99 123 456</div>
+          <a href="/dashboard.html" class="btn btn-primary" style="padding: 12px 32px;">
+            Ir al panel
+          </a>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="error-message"></div>
+
+        <!-- Actions -->
+        <div class="link-actions" id="link-actions">
+          <button class="btn btn-secondary" id="disconnect-btn" style="padding: 10px 24px; display: none;">
+            Desconectar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="margin-top: 60px;">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/dashboard.html">Mi Panel</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    let currentMethod = 'qr';
+    let currentBotId = null;
+    let statusInterval = null;
+    let qrTimerInterval = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      if (!api.isAuthenticated()) {
+        window.location.href = '/login.html?redirect=/link.html';
+        return;
+      }
+
+      // Load user's bots
+      await loadBots();
+
+      // Method tab switching
+      document.querySelectorAll('.method-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentMethod = tab.dataset.method;
+          switchMethod();
+        });
+      });
+
+      // Generate pairing code button
+      document.getElementById('generate-pairing-btn').addEventListener('click', generatePairingCode);
+
+      // Disconnect button
+      document.getElementById('disconnect-btn').addEventListener('click', disconnectBot);
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        try { await api.logout(); } catch (e) {}
+        localStorage.removeItem('fsbbot_token');
+        window.location.href = '/';
+      });
+
+      // Load initial state if bot selected
+      const botSelect = document.getElementById('bot-select');
+      if (botSelect.value) {
+        checkConnectionStatus();
+      }
+    });
+
+    async function loadBots() {
+      try {
+        const data = await api.getMyBots();
+        const select = document.getElementById('bot-select');
+
+        if (data.bots.length === 0) {
+          select.innerHTML = '<option value="">No tienes bots. Crea uno primero.</option>';
+          return;
+        }
+
+        select.innerHTML = data.bots.map(bot =>
+          `<option value="${bot.id}">${bot.name} (${bot.phone})</option>`
+        ).join('');
+
+        currentBotId = parseInt(select.value);
+
+        // Check initial status
+        await checkConnectionStatus();
+
+      // Listen for bot changes
+      select.addEventListener('change', () => {
+        currentBotId = parseInt(select.value);
+        checkConnectionStatus();
+      });
+
+      // Check if bot ID is in URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const botIdFromUrl = urlParams.get('bot');
+      if (botIdFromUrl) {
+        const botIdNum = parseInt(botIdFromUrl);
+        if (data.bots.find(b => b.id === botIdNum)) {
+          select.value = botIdNum;
+          currentBotId = botIdNum;
+          await checkConnectionStatus();
+        }
+      }
+      } catch (err) {
+        console.error('Error loading bots:', err);
+        showError('Error al cargar tus bots');
+      }
+    }
+
+    function switchMethod() {
+      const qrMethod = document.getElementById('qr-method');
+      const pairingMethod = document.getElementById('pairing-method');
+      const connectedState = document.getElementById('connected-state');
+
+      connectedState.classList.remove('active');
+
+      if (currentMethod === 'qr') {
+        qrMethod.style.display = 'flex';
+        pairingMethod.classList.remove('active');
+        startQRConnection();
+      } else {
+        qrMethod.style.display = 'none';
+        pairingMethod.classList.add('active');
+        document.getElementById('pairing-code-section').style.display = 'none';
+        document.getElementById('generate-pairing-btn').style.display = 'block';
+      }
+    }
+
+    async function startQRConnection() {
+      if (!currentBotId) return;
+
+      showQRLoading();
+
+      try {
+        const result = await api.whatsappConnect(currentBotId, 'qr');
+
+        if (result.status === 'connected') {
+          showConnected(result.phone);
+          return;
+        }
+
+        if (result.qr) {
+          showQR(result.qr);
+        } else {
+          // Wait for QR
+          startStatusPolling();
+        }
+      } catch (err) {
+        console.error('QR connection error:', err);
+        showError('Error al generar QR: ' + err.message);
+      }
+    }
+
+    async function generatePairingCode() {
+      if (!currentBotId) return;
+
+      const phone = document.getElementById('phone-input').value.trim();
+      if (!phone) {
+        showError('Por favor ingresa tu número de teléfono');
+        return;
+      }
+
+      const btn = document.getElementById('generate-pairing-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loading-spinner"></div> Generando...';
+
+      try {
+        const result = await api.whatsappConnect(currentBotId, 'pairing', phone);
+
+        if (result.status === 'connected') {
+          showConnected(result.phone);
+          return;
+        }
+
+        if (result.pairingCode) {
+          showPairingCode(result.pairingCode);
+        } else {
+          // Start polling for code
+          startStatusPolling();
+        }
+      } catch (err) {
+        console.error('Pairing error:', err);
+        showError('Error al generar código: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Generar código';
+      }
+    }
+
+    function startStatusPolling() {
+      if (statusInterval) clearInterval(statusInterval);
+
+      statusInterval = setInterval(async () => {
+        try {
+          const status = await api.whatsappStatus(currentBotId);
+
+          if (status.status === 'connected') {
+            clearInterval(statusInterval);
+            showConnected(status.phone);
+          } else if (status.status === 'waiting_qr' && status.qr) {
+            showQR(status.qr);
+            clearInterval(statusInterval);
+          } else if (status.status === 'waiting_pairing' && status.pairingCode) {
+            showPairingCode(status.pairingCode);
+            clearInterval(statusInterval);
+          }
+        } catch (err) {
+          console.error('Status polling error:', err);
+        }
+      }, 1000);
+    }
+
+    async function checkConnectionStatus() {
+      if (!currentBotId) return;
+
+      try {
+        const status = await api.whatsappStatus(currentBotId);
+
+        if (status.status === 'connected') {
+          showConnected(status.phone);
+        } else if (status.status === 'waiting_qr' && status.qr) {
+          showQR(status.qr);
+        } else if (status.status === 'waiting_pairing' && status.pairingCode) {
+          showPairingCode(status.pairingCode);
+        } else {
+          // Not connected, show appropriate method
+          if (currentMethod === 'qr') {
+            startQRConnection();
+          }
+        }
+      } catch (err) {
+        console.error('Status check error:', err);
+      }
+    }
+
+    function showQRLoading() {
+      document.getElementById('qr-loading').style.display = 'flex';
+      document.getElementById('qr-display').style.display = 'none';
+      document.getElementById('qr-instructions').style.display = 'none';
+      document.getElementById('disconnect-btn').style.display = 'none';
+    }
+
+    function showQR(qrDataUrl) {
+      document.getElementById('qr-loading').style.display = 'none';
+      document.getElementById('qr-display').style.display = 'block';
+      document.getElementById('qr-instructions').style.display = 'block';
+      document.getElementById('qr-image').src = qrDataUrl;
+      document.getElementById('disconnect-btn').style.display = 'inline-block';
+
+      // Start QR timer
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+      let seconds = 60;
+      document.getElementById('qr-timer').textContent = seconds;
+      qrTimerInterval = setInterval(() => {
+        seconds--;
+        document.getElementById('qr-timer').textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(qrTimerInterval);
+          // QR expired, generate new one
+          if (currentMethod === 'qr') {
+            startQRConnection();
+          }
+        }
+      }, 1000);
+    }
+
+    function showPairingCode(code) {
+      document.getElementById('pairing-code').textContent = code;
+      document.getElementById('pairing-code-section').style.display = 'block';
+      document.getElementById('generate-pairing-btn').style.display = 'none';
+      document.getElementById('disconnect-btn').style.display = 'inline-block';
+    }
+
+    function showConnected(phone) {
+      document.getElementById('qr-method').style.display = 'none';
+      document.getElementById('pairing-method').classList.remove('active');
+      document.getElementById('connected-state').classList.add('active');
+      document.getElementById('connected-phone').textContent = phone || 'Número vinculado';
+      document.getElementById('disconnect-btn').style.display = 'inline-block';
+
+      // Stop polling
+      if (statusInterval) clearInterval(statusInterval);
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+    }
+
+    async function disconnectBot() {
+      if (!currentBotId) return;
+
+      if (!confirm('¿Estás seguro de que quieres desconectar este bot?')) {
+        return;
+      }
+
+      try {
+        await api.whatsappDisconnect(currentBotId);
+        location.reload();
+      } catch (err) {
+        showError('Error al desconectar: ' + err.message);
+      }
+    }
+
+    function showError(message) {
+      const errorEl = document.getElementById('error-message');
+      errorEl.textContent = message;
+      errorEl.classList.add('visible');
+      setTimeout(() => {
+        errorEl.classList.remove('visible');
+      }, 5000);
+    }
+
+    // Add WhatsApp API methods to api object
+    api.whatsappConnect = async function(botId, method, phoneNumber) {
+      const body = { bot_id: botId, method };
+      if (phoneNumber) body.phone_number = phoneNumber;
+
+      const res = await fetch('/api/whatsapp/connect', {
+        method: 'POST',
+        headers: this.authHeaders(),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error de conexión');
+      return data;
+    };
+
+    api.whatsappStatus = async function(botId) {
+      const res = await fetch(`/api/whatsapp/status/${botId}`, {
+        headers: this.authHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error al obtener estado');
+      return data;
+    };
+
+    api.whatsappDisconnect = async function(botId) {
+      const res = await fetch(`/api/whatsapp/disconnect/${botId}`, {
+        method: 'POST',
+        headers: this.authHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error al desconectar');
+      return data;
+    };
+  </script>
+</body>
+</html>
