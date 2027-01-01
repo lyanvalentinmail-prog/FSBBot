@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FSBBot · Crea tu bot de WhatsApp gratis: stickers, juegos y grupos</title>
+  <meta name="description" content="Crea tu propio bot de WhatsApp con juegos, economía, moderación, descargas y stickers. Vincúlalo en dos minutos y personalízalo desde la web.">
+  <meta name="keywords" content="bot whatsapp, whatsapp bot, stickers, juegos, grupos, moderación">
+  <meta property="og:title" content="FSBBot · Tu bot de WhatsApp gratis">
+  <meta property="og:description" content="Juegos, economía, moderación, descargas y stickers en tu número.">
+  <meta property="og:image" content="/img/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <!-- Loader -->
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="#funciones">Funciones</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#grupos">Grupos</a>
+        <a href="#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Tu propio bot de WhatsApp,<br><em>con tu nombre.</em></h1>
+      <p>Juegos, economía, moderación, descargas y stickers en tu número. Vincúlalo en dos minutos y personalízalo desde la web.</p>
+      <div class="hero-buttons">
+        <a href="/registro.html" class="btn btn-primary">🚀 Crear mi bot gratis</a>
+        <a href="#grupos" class="btn btn-secondary">👥 Grupos con bot</a>
+        <a href="/menu.html" class="btn btn-secondary">📋 Ver comandos</a>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-number subbot-counter" data-target="220">0</div>
+          <div class="stat-label">Subbots activos</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">370+</div>
+          <div class="stat-label">Comandos</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">15K+</div>
+          <div class="stat-label">Usuarios</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Channel -->
+  <section style="padding: 0 0 60px;">
+    <div class="container" style="text-align:center;">
+      <p style="color: var(--text-secondary); margin-bottom: 16px;">Únete al canal y empieza a usar el bot en tus grupos.</p>
+      <a href="#" class="btn btn-whatsapp">📱 Ir al canal de WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- GROUPS SECTION -->
+  <section id="grupos" class="section groups-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">◈ Grupos con bot</span>
+        <h2 class="section-title">Entra y juega <em>con gente.</em></h2>
+        <p class="section-subtitle">Grupos de la comunidad con un subbot dentro, funcionando ahora mismo. Solo el etiquetado «Oficial» es nuestro: no compartas datos personales.</p>
+      </div>
+      <div class="groups-grid" id="groups-list">
+        <!-- Groups populated by JS -->
+      </div>
+      <div style="text-align:center; margin-top: 40px;">
+        <a href="/grupo.html" class="btn btn-secondary">Ver todos los grupos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section id="funciones" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">01 · Lo que incluye</span>
+        <h2 class="section-title">Todo el bot, <em>en tu número.</em></h2>
+        <p class="section-subtitle">Cada subbot tiene su propia memoria: su economía, juegos y ajustes nunca se mezclan con los de nadie.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎮</div>
+          <h3>Juegos reales</h3>
+          <p>La Torre, la arena de cartas, Uno, Mafia, trivia, ahorcado, anagrama, mayor o menor, Wordle y batalla naval. Muchos se juegan en una web 3D desde el móvil.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>Economía</h3>
+          <p>Trabajos, banco, contratos, leyes y una ruleta 3D. Tú eliges el nombre de la moneda y cuánto se gana.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Moderación que no duerme</h3>
+          <p>Anti-links, anti-spam, anti-robo de admins, anti-bots, anti-raid y modo admin. Con premium, también anti-porn.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⬇️</div>
+          <h3>Descargas y stickers</h3>
+          <p>TikTok, Instagram, X y YouTube vídeos, stickers con sonido, packs, corte de audio y vídeo y conversiones MP3/MP4.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👥</div>
+          <h3>Comunidad</h3>
+          <p>Tarjetas de bienvenida y despedida, abrazos y besos con GIFs, y vínculos entre miembros del grupo.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <h3>A tu medida</h3>
+          <p>Un panel solo para ti: nombre, moneda, saludo, covers, funciones activas y quién puede usarlo, sin tocar código.</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top: 48px;">
+        <a href="/grupos.html" class="btn btn-secondary">Añadir un bot a un grupo →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="como-funciona" class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">02 · Cómo funciona</span>
+        <h2 class="section-title">De cero a bot <em>en cuatro pasos.</em></h2>
+        <p class="section-subtitle">Nada que instalar: todo pasa entre esta web y WhatsApp.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">01</div>
+          <h3>Crea tu cuenta</h3>
+          <p>Usuario, email y contraseña. Es gratis y lleva un minuto.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">02</div>
+          <h3>Pon el número</h3>
+          <p>Cualquiera con WhatsApp, de cualquier país. Verificamos que existe antes de seguir.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">03</div>
+          <h3>Vincúlalo</h3>
+          <p>WhatsApp › Dispositivos vinculados: escribe el código de 8 letras o escanea el QR.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">04</div>
+          <h3>Úsalo en tus grupos</h3>
+          <p>Escríbele .menu. Lo demás se ajusta desde tu panel, cuando quieras.</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top: 48px;">
+        <a href="/registro.html" class="btn btn-primary">Empezar ahora →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="planes" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">03 · Planes</span>
+        <h2 class="section-title">Empieza gratis, <em>mejora cuando quieras.</em></h2>
+        <p class="section-subtitle">Premium dura 30 días por token y se acumula si renuevas antes de que acabe.</p>
+      </div>
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="pricing-card">
+          <div class="pricing-name">Para empezar</div>
+          <div class="pricing-price">Gratis</div>
+          <div class="pricing-desc">Sin tarjeta necesaria</div>
+          <ul class="pricing-features">
+            <li>7 días (3 si apenas se usa), luego se desvincula</li>
+            <li>Plaza fija si haces tu bot público</li>
+            <li>Juegos, economía, casino y comunidad</li>
+            <li>Moderación: anti-links, anti-spam, anti-robo</li>
+            <li>10 descargas y 20 stickers con sonido al día</li>
+            <li>Nombre, moneda, prefijo, saludo y portada del menú</li>
+            <li>Sin anti-porn ni tus propias imágenes</li>
+            <li>Pie «Subbot gratis» en el menú</li>
+          </ul>
+          <a href="/registro.html" class="btn btn-secondary" style="width:100%; justify-content:center;">Crear cuenta gratis</a>
+        </div>
+        <!-- Premium -->
+        <div class="pricing-card popular">
+          <div class="pricing-name">Subbot premium</div>
+          <div class="pricing-price">$2 <span>USD / mes</span></div>
+          <div class="pricing-desc">Sin límites</div>
+          <ul class="pricing-features">
+            <li>Stickers de vídeo con sonido ilimitados, en HD</li>
+            <li>Descargas y herramientas de vídeo ilimitadas</li>
+            <li>Anti-porn, anti-links por sitio, lista negra y anti-raid</li>
+            <li>Chat con el Bot, avisos programados e informe semanal</li>
+            <li>Mensajes que solo ve una persona (.whisper) y .check</li>
+            <li>Voces de personajes, karaoke, fotos 4K y email temporal</li>
+            <li>Tus imágenes en menú, perfil y rankings</li>
+            <li>Color, enlaces y copropietarios</li>
+            <li>Comandos y textos personalizados</li>
+            <li>Plaza fija mientras dure</li>
+          </ul>
+          <a href="/premium.html" class="btn btn-primary" style="width:100%; justify-content:center;">Obtener premium</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">04 · Preguntas</span>
+        <h2 class="section-title">Lo que la gente pregunta <em>más.</em></h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-question">¿Funciona un número de mi país?</div>
+          <div class="faq-answer">Sí, cualquier número con WhatsApp de cualquier país funciona. Solo necesitas recibir el código de vinculación o escanear el QR.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Qué número uso para el bot?</div>
+          <div class="faq-answer">Lo ideal es un número secundario: ese número pasa a responder como bot. Puedes usar tu principal, pero es mejor tener uno aparte.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Solo quiero usar el bot, no tener uno?</div>
+          <div class="faq-answer">Entra a un grupo con bot desde la sección de grupos. Ahí puedes jugar, usar la economía y los stickers sin crear tu propio bot.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Hay que pagar?</div>
+          <div class="faq-answer">No. El plan gratis incluye juegos, economía, moderación básica y 10 descargas diarias. Premium solo quita límites y añade funciones avanzadas.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Puedo tener premium sin pagar?</div>
+          <div class="faq-answer">Sí, puedes ganar premium haciendo tu bot público o participando en eventos de la comunidad.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Qué pasa cuando acaban los días gratis?</div>
+          <div class="faq-answer">Si apenas se usó, se desvincula a los 3 días. Si tiene actividad, dura 7 días. Si lo haces público, la plaza es fija y permanente.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Qué es un bot público?</div>
+          <div class="faq-answer">Un bot que cualquiera puede usar. Al hacerlo público obtienes plaza fija gratuita permanente.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Ya tengo un subbot pero no cuenta, lo pierdo?</div>
+          <div class="faq-answer">No. Crea la cuenta con el mismo email asociado al número y tu subbot queda vinculado a ella.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿WhatsApp puede bloquear el número?</div>
+          <div class="faq-answer">Los bots no son oficiales de WhatsApp y siempre hay algo de riesgo. Usar un número secundario reduce el impacto. La actividad moderada tiene muy poco riesgo.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">¿Qué pasa cuando acaba el premium?</div>
+          <div class="faq-answer">Vuelves al plan gratis. Tus ajustes y datos se conservan. Si renuevas antes de que acabe, los días se acumulan.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="cta-section">
+    <h2>Ten tu bot <em>hoy.</em></h2>
+    <p>Crea tu cuenta en un minuto y empieza a jugar.</p>
+    <div class="hero-buttons">
+      <a href="/registro.html" class="btn btn-primary">Crear mi cuenta</a>
+      <a href="/menu.html" class="btn btn-secondary">Ver todos los comandos</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/grupos.html">Bot para grupos</a>
+        <a href="/premium.html">Premium</a>
+        <a href="/grupo.html">Grupos con bot</a>
+        <a href="/registro.html">Crear cuenta</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️ · No afiliado con WhatsApp Inc.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/data.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stickers para WhatsApp gratis: fotos, vídeos y con sonido · FSBBot</title>
+  <meta name="description" content="Convierte fotos, vídeos y GIF en stickers dentro del chat de WhatsApp. Mandas el archivo, escribes .s y te lo devuelve hecho sticker.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#como-funciona">Cómo funciona</a>
+        <a href="/#grupos">Grupos</a>
+        <a href="/#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html" style="color: var(--accent);">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="guide-hero">
+    <span class="badge">Guía</span>
+    <h1>Stickers para WhatsApp <em>sin instalar nada.</em></h1>
+    <p>FSBBot es un bot de WhatsApp que convierte tus fotos, vídeos y GIF en stickers dentro del propio chat. Mandas el archivo, escribes .s y te lo devuelve hecho sticker.</p>
+    <div class="hero-buttons" style="margin-top: 24px;">
+      <a href="/registro.html" class="btn btn-primary">Crear mi bot gratis</a>
+      <a href="/grupo.html" class="btn btn-secondary">Entrar a un grupo con bot</a>
+    </div>
+  </div>
+
+  <div class="container" style="max-width: 700px; padding-bottom: 80px;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Cómo hacer un sticker</h2>
+    
+    <div class="guide-steps">
+      <div class="guide-step">
+        <div class="guide-step-num">1</div>
+        <div class="guide-step-content">
+          <h3>Entra en un grupo con el bot</h3>
+          <p>O crea el tuyo gratis en esta web.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">2</div>
+        <div class="guide-step-content">
+          <h3>Envía una foto, vídeo corto o GIF</h3>
+          <p>Cualquier archivo de imagen o vídeo sirve.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">3</div>
+        <div class="guide-step-content">
+          <h3>Responde con .s</h3>
+          <p>O escríbelo como pie al enviar el archivo.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">4</div>
+        <div class="guide-step-content">
+          <h3>Recibe tu sticker</h3>
+          <p>Mantenlo pulsado para guardarlo en favoritos.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="font-size: 1.3rem; margin: 40px 0 16px;">Stickers con sonido</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+      Responde a un vídeo con <code>.sa</code> y el sticker conserva el audio. También puedes enviar primero una nota de voz y después responder a una foto con <code>.sa</code>, para ponerle el sonido que quieras. Admite hasta 70 segundos.
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      Con <code>.sapro</code> el bot lo deja listo en un paso: quita las franjas, lo recorta en cuadrado y sube el volumen. Vale con un vídeo del chat o con un enlace de TikTok, Instagram, X o YouTube.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Packs de stickers</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+      Escribe <code>.pack</code> y un nombre, envía tus stickers durante dos minutos y recibes el paquete listo para añadir a WhatsApp.
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      Si prefieres uno ya hecho, <code>.buscapack gatos</code> busca packs sobre ese tema y te los manda al chat.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Stickers con tu nombre</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      Con <code>.wm texto1|texto2</code> pones tu firma: los stickers que hagas después llevan esos textos como nombre del paquete y autor.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Comandos de stickers</h2>
+    <table class="cmd-table">
+      <thead>
+        <tr><th>Comando</th><th>Función</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>.s</code></td><td>Foto, vídeo o GIF a sticker</td></tr>
+        <tr><td><code>.sa</code></td><td>Sticker con sonido</td></tr>
+        <tr><td><code>.sapro</code></td><td>Con sonido, cuadrado y sin franjas</td></tr>
+        <tr><td><code>.pack anime</code></td><td>Crear tu propio pack</td></tr>
+        <tr><td><code>.buscapack gatos</code></td><td>Buscar packs hechos</td></tr>
+        <tr><td><code>.wm texto1|texto2</code></td><td>Poner tu firma</td></tr>
+        <tr><td><code>.tomp4</code></td><td>Pasar un sticker a vídeo</td></tr>
+        <tr><td><code>.toimg</code></td><td>Pasar un sticker a imagen</td></tr>
+      </tbody>
+    </table>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <a href="/menu.html" class="btn btn-secondary">Ver todos los comandos →</a>
+    </div>
+
+    <!-- FAQ -->
+    <h2 style="font-size: 1.3rem; margin: 48px 0 16px; text-align: center;">Preguntas</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">¿Cuánto cuesta?</div>
+        <div class="faq-answer">Nada. En un bot gratis hay 20 stickers con sonido al día; con premium no hay límite.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Tengo que instalar una aplicación?</div>
+        <div class="faq-answer">No. Todo pasa en el chat de WhatsApp, en Android y en iPhone.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Puedo hacer un sticker de un vídeo de TikTok?</div>
+        <div class="faq-answer">Sí. Escribe .sapro y pega el enlace: el bot baja el vídeo y te lo devuelve como sticker con sonido.</div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <h3 style="color: var(--text-secondary); margin-bottom: 16px;">Más guías</h3>
+      <a href="/grupos.html" class="btn btn-secondary">Bot para grupos →</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/grupos.html">Bot para grupos</a>
+        <a href="/premium.html">Premium</a>
+        <a href="/grupo.html">Grupos con bot</a>
+        <a href="/registro.html">Crear cuenta</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

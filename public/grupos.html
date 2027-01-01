@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bot para grupos de WhatsApp gratis: juegos y moderación · FSBBot</title>
+  <meta name="description" content="Pon un bot en tu grupo de WhatsApp: modera, da la bienvenida y pone juegos. Lo vinculas a un número tuyo y lo ajustas desde un panel web.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FSBBot</a>
+      <div class="nav-links">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#como-funciona">Cómo funciona</a>
+        <a href="/#grupos">Grupos</a>
+        <a href="/#planes">Planes</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/registro.html" class="nav-cta">Crear mi bot</a>
+      </div>
+      <button class="nav-mobile" aria-label="Menú">☰</button>
+    </div>
+  </nav>
+
+  <div class="guide-hero">
+    <span class="badge">Guía</span>
+    <h1>Un bot para tu grupo <em>de WhatsApp.</em></h1>
+    <p>FSBBot modera, da la bienvenida y pone juegos en tu grupo. Lo vinculas a un número tuyo, lo añades al grupo y lo ajustas desde un panel web, sin programar.</p>
+    <div class="hero-buttons" style="margin-top: 24px;">
+      <a href="/registro.html" class="btn btn-primary">Crear mi bot gratis</a>
+      <a href="/grupo.html" class="btn btn-secondary">Entrar a un grupo con bot</a>
+    </div>
+  </div>
+
+  <div class="container" style="max-width: 700px; padding-bottom: 80px;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Cómo poner un bot en un grupo</h2>
+    
+    <div class="guide-steps">
+      <div class="guide-step">
+        <div class="guide-step-num">1</div>
+        <div class="guide-step-content">
+          <h3>Crea tu cuenta gratis</h3>
+          <p>En esta web. Sin tarjeta.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">2</div>
+        <div class="guide-step-content">
+          <h3>Escribe el número</h3>
+          <p>El que hará de bot (mejor uno secundario) y vincúlalo desde Dispositivos vinculados.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">3</div>
+        <div class="guide-step-content">
+          <h3>Añade el número al grupo</h3>
+          <p>Y hazlo administrador si quieres que modere.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-step-num">4</div>
+        <div class="guide-step-content">
+          <h3>Configura</h3>
+          <p>Escribe .configurar en el grupo para elegir qué funciones se encienden.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="font-size: 1.3rem; margin: 40px 0 16px;">Moderación</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+      Borra enlaces a otros grupos, frena a quien envía muchos mensajes seguidos, avisa de entradas en masa y protege a los administradores si alguien intenta robar el grupo. También puedes prohibir palabras con <code>.filtro</code>.
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      Con premium se añade el antiporno, que revisa fotos, vídeos y stickers.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Juegos para el grupo</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+      3 en raya, Conecta 4, ahorcado, trivia, Wordle, Uno, Mafia, damas y batalla naval se juegan escribiendo en el chat. Con <code>.adivinapj</code> gana quien reconozca antes al personaje de anime pixelado. La Torre y la arena de cartas se abren en el navegador, en 3D.
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      Hay además economía propia, con trabajos, banco y casino. Los créditos son del juego, no dinero real.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Bienvenidas y actividad</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">
+      El bot recibe a quien entra con una tarjeta con su foto y su nombre. Con <code>.actividad</code> ves quién escribe más y con <code>.inactivos 7</code> quién lleva una semana callado.
+    </p>
+
+    <h2 style="font-size: 1.3rem; margin-bottom: 16px;">Comandos de grupo</h2>
+    <table class="cmd-table">
+      <thead>
+        <tr><th>Comando</th><th>Función</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>.configurar</code></td><td>Elegir las funciones del grupo</td></tr>
+        <tr><td><code>.activar antienlaces</code></td><td>Borrar invitaciones a otros grupos</td></tr>
+        <tr><td><code>.activar antispam</code></td><td>Frenar mensajes en cadena</td></tr>
+        <tr><td><code>.activar antirrobo</code></td><td>Proteger a los administradores</td></tr>
+        <tr><td><code>.bienvenida texto</code></td><td>Cambiar la bienvenida</td></tr>
+        <tr><td><code>.juegos</code></td><td>Ver los juegos</td></tr>
+        <tr><td><code>.adivinapj</code></td><td>Adivinar el personaje de anime</td></tr>
+        <tr><td><code>.afk motivo</code></td><td>Avisar de que no estás</td></tr>
+        <tr><td><code>.menu</code></td><td>Ver todo lo que hace</td></tr>
+      </tbody>
+    </table>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <a href="/menu.html" class="btn btn-secondary">Ver todos los comandos →</a>
+    </div>
+
+    <!-- FAQ -->
+    <h2 style="font-size: 1.3rem; margin: 48px 0 16px; text-align: center;">Preguntas</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">¿Es gratis?</div>
+        <div class="faq-answer">Sí. El bot gratis dura 7 días (3 si casi no se usa), o tiene plaza fija si lo haces público. Premium quita límites.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Puedo usar mi número personal?</div>
+        <div class="faq-answer">Se puede, pero es mejor uno secundario: ese número pasa a responder como bot. Los bots no son oficiales de WhatsApp y siempre hay algo de riesgo de bloqueo.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Hace falta un ordenador encendido?</div>
+        <div class="faq-answer">No. El bot funciona en nuestros servidores.</div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <h3 style="color: var(--text-secondary); margin-bottom: 16px;">Más guías</h3>
+      <a href="/stickers.html" class="btn btn-secondary">Stickers para WhatsApp →</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Inicio</a>
+        <a href="/menu.html">Comandos</a>
+        <a href="/stickers.html">Stickers</a>
+        <a href="/premium.html">Premium</a>
+        <a href="/grupo.html">Grupos con bot</a>
+        <a href="/registro.html">Crear cuenta</a>
+      </div>
+      <p class="footer-copy">© 2024 FSBBot · Creado con ❤️</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
